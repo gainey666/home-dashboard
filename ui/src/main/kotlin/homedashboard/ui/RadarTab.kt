@@ -162,8 +162,8 @@ class RadarPictures(private val platform: DashboardPlatform, private val release
             nextFrames.forEach { used[it.local] = true; used[it.regional] = true }
             nextBackgrounds.values.forEach { used[it.image] = true }
             nextGrey?.let { used[it.local] = true; used[it.regional] = true }
+            backgrounds = nextBackgrounds   // before the frames: frames without a map mean that there is no map
             frames = nextFrames
-            backgrounds = nextBackgrounds
             grey = nextGrey
             onScreen = true
             retire((oldFrames.flatMap { listOf(it.local, it.regional) } + oldBackgrounds.values.map { it.image } +
@@ -580,7 +580,8 @@ private fun RadarMap(view: RadarView, modifier: Modifier, pictures: RadarPicture
         }
         if (labelled != null && local) Text(Fmt.time(labelled.time, zone, h24), style = MaterialTheme.typography.titleLarge, color = if (current) p.text else p.watch,
             modifier = Modifier.align(Alignment.BottomStart).padding(10.dp).background(p.panel.copy(alpha = 0.88f), RoundedCornerShape(8.dp)).padding(horizontal = 10.dp, vertical = 4.dp))
-        if (base == null) Text("Background map not available", style = MaterialTheme.typography.bodySmall, modifier = Modifier.align(Alignment.BottomEnd).padding(10.dp))
+        // maps and radar pictures appear together (RadarPictures.show): until then the map is not missing, only not decoded yet
+        if (base == null && frame != null) Text("Background map not available", style = MaterialTheme.typography.bodySmall, modifier = Modifier.align(Alignment.BottomEnd).padding(10.dp))
     }
 }
 

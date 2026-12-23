@@ -235,8 +235,19 @@ class RadarPageTest {
         override suspend fun radar(lat: Double, lon: Double, prev: RadarLoop?): RadarLoop = answer()
     }
 
-    private class Rendered(val image: org.jetbrains.skia.Image, val frameMillis: List<Long>) {
+    /** A drawn page. [loading] = the same page before any of its pictures was decoded. */
+    private class Rendered(val image: org.jetbrains.skia.Image, val frameMillis: List<Long> = emptyList(), val loading: Rendered? = null) {
         private val bitmap = Bitmap.makeFromImage(image)
+
+        /** Share of the page that looks different from [other]; one pixel in 16 x 16 is compared. */
+        fun differsFrom(other: Rendered): Double {
+            val spots = (8 until image.height step 16).flatMap { y -> (8 until image.width step 16).map { x -> x to y } }
+            return spots.count { (x, y) -> bitmap.getColor(x, y) != other.bitmap.getColor(x, y) }.toDouble() / spots.size
+        }
+
+        /** Every frame is a copy of the whole page outside the Java heap: not left to the garbage collector. */
+        fun close() { bitmap.close(); image.close() }
+
         fun rgb(x: Int, y: Int): Triple<Int, Int, Int> { val c = bitmap.getColor(x, y); return Triple((c shr 16) and 0xFF, (c shr 8) and 0xFF, c and 0xFF) }
         fun count(xs: IntRange, ys: IntRange, test: (Triple<Int, Int, Int>) -> Boolean): Int = ys.sumOf { y -> xs.count { x -> test(rgb(x, y)) } }
 
@@ -251,8 +262,9 @@ class RadarPageTest {
 
     /**
      * Renders the Radar page without a window (drawn by the processor, like the app with software rendering) and
-     * saves the last frame to build/radar-test. [timedMs] > 0: keeps drawing for that long afterwards and reports
-     * how long each frame took.
+     * saves the last frame to build/radar-test. The pictures are decoded on other threads, which can take long on a
+     * busy computer: the page is drawn until they are on it, not for a fixed time. [timedMs] > 0: keeps drawing for
+     * that long afterwards and reports how long each frame took.
      */
     private fun render(name: String, loaded: Instant, now: Instant, fail: Boolean = false, width: Int = 1920, height: Int = 1080,
                        palette: Palette = DarkPalette, animate: Boolean = false, maps: Boolean = false, timedMs: Long = 0, textScale: Float = 1f): Rendered {
@@ -266,22 +278,37 @@ class RadarPageTest {
             clock = now
             if (fail) { api.answer = { throw IOException("No network connection (cannot reach ${Radar.HOST})") }; runBlocking { ctl.refreshRadar() } }
             val ui = DashboardUiState(Tab.RADAR).apply { radarAnimate = animate }
-            val scene = ImageComposeScene(width, height, Density(1f)) { DashboardTheme(palette, textScale) { HomeDashboard(ctl, DesktopPlatform(log), ui) } }
+            // nothing is decoded before the page was drawn without its pictures
+            val decode = CountDownLatch(1)
+            val platform = Counting(DesktopPlatform(log)) { decode.await(WAIT_SECONDS, TimeUnit.SECONDS) }
+            val scene = ImageComposeScene(width, height, Density(1f)) { DashboardTheme(palette, textScale) { HomeDashboard(ctl, platform, ui) } }
             val began = System.nanoTime()
-            val until = System.currentTimeMillis() + 1500
-            do { scene.render(System.nanoTime() - began); Thread.sleep(50) } while (System.currentTimeMillis() < until)
+            fun draw(frames: Int) = repeat(frames) { scene.render(System.nanoTime() - began).close(); Thread.sleep(30) }
+            draw(3)
+            val loading = Rendered(scene.render(System.nanoTime() - began))
+            decode.countDown()
+            val limit = System.nanoTime() + TimeUnit.SECONDS.toNanos(WAIT_SECONDS)
+            do {
+                Thread.sleep(30)
+                val page = Rendered(scene.render(System.nanoTime() - began))
+                val drawn = page.differsFrom(loading) > PICTURES_SHARE
+                page.close()
+                assertTrue(drawn || System.nanoTime() < limit, "$name: the pictures are not on the page after $WAIT_SECONDS s (${platform.decoded.get()} decoded)")
+            } while (!drawn)
+            draw(5)
             val times = ArrayList<Long>()
             val timedUntil = System.currentTimeMillis() + timedMs
             while (System.currentTimeMillis() < timedUntil) {
                 val t0 = System.nanoTime()
-                scene.render(t0 - began)
+                val frame = scene.render(t0 - began)
                 times += (System.nanoTime() - t0) / 1_000_000
+                frame.close()
                 Thread.sleep(15)
             }
             val img = scene.render(System.nanoTime() - began)
             File("build/radar-test").apply { mkdirs() }.resolve("$name.png").writeBytes(img.encodeToData(EncodedImageFormat.PNG)!!.bytes)
             scene.close()
-            return Rendered(img, times)
+            return Rendered(img, times, loading)
         } finally { ctl.stop(); scope.cancel() }
     }
 
@@ -293,6 +320,18 @@ class RadarPageTest {
         // the refresh failed: same pictures, but grey
         val failed = render("failed", loaded, loaded.plusSeconds(360), fail = true).rgb(200, 900)
         assertTrue(abs(failed.first - failed.second) < 12 && abs(failed.second - failed.third) < 12, "radar that could not be refreshed is grey, was $failed")
+    }
+
+    /** "Background map not available" is for a loop without a map. It used to stand there while the pictures were still being decoded. */
+    @Test fun missingMapIsOnlyReportedWhenThereIsNone() {
+        val loaded = Instant.parse("2025-06-01T18:15:00Z")
+        val withMaps = render("maps", loaded, loaded.plusSeconds(60), maps = true)
+        val withoutMaps = render("no-maps", loaded, loaded.plusSeconds(60))
+        // the message is grey text in the lower right corner of the close map; there is nothing else in that corner
+        fun message(page: Rendered) = page.count(960..1170, 1030..1058) { (r, g, b) -> r > 110 && b > r && b > 130 }
+        assertTrue(message(withoutMaps) > 200, "a loop without a map: the page does not say so (${message(withoutMaps)} grey pixels)")
+        assertEquals(0, message(withMaps), "grey pixels on a page with maps")
+        for (page in listOf(withMaps, withoutMaps)) assertEquals(0, message(page.loading!!), "a map is called missing before anything was decoded")
     }
 
     /** The page must stay cheap to draw without a graphics card (software rendering: Raspberry Pi, virtual machines). */
@@ -375,5 +414,9 @@ class RadarPageTest {
     private companion object {
         /** Generous: a busy build machine must not fail this, the old page (seconds per frame) must. */
         const val FRAME_LIMIT_MS = 700L
+
+        /** Longest wait for the pictures, and the share of the page that has changed when they are drawn (the close map alone is more). */
+        const val WAIT_SECONDS = 30L
+        const val PICTURES_SHARE = 0.1
     }
 }
