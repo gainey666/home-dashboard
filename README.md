@@ -1,7 +1,7 @@
 # Home Dashboard
 
 A wall display for your home, written in Kotlin with Compose for Desktop. It shows a big clock, the current
-weather, US weather alerts, a hurricane page, news headlines and a storm-prep checklist. It runs on Windows and
+weather, a rain radar, US weather alerts, a hurricane page, news headlines and a storm-prep checklist. It runs on Windows and
 is meant to run on Linux too, including a Raspberry Pi (see "Known limits").
 
 No account, no API key, no tracking.
@@ -23,6 +23,8 @@ Taken with the app's own screenshot mode for the test city (Tampa, Florida) with
 | ![Alerts](docs/screens/05_alerts.png) | ![News](docs/screens/06_news.png) |
 | ![Prep checklist](docs/screens/07_prep.png) | ![Settings](docs/screens/08_settings.png) |
 
+![Radar page](docs/screens/09_radar.png)
+
 To retake them: set `HOME_DASHBOARD_HOME` to an empty scratch folder and run
 `.\gradlew :desktop:run --args="--shots=<output folder> --location=27.95,-82.46,Tampa"`.
 
@@ -31,6 +33,8 @@ To retake them: set `HOME_DASHBOARD_HOME` to an empty scratch folder and run
 * **Status screen**: clock, current conditions, alert banner, next 12 hours, tropical storm summary.
 * **Hourly**: graph of temperature, rain chance, wind and gusts for 3 to 10 days (about 6 with the weather-service source).
 * **Daily**: up to 16 days (7 with the weather-service source), with sunrise and sunset.
+* **Radar**: an animated loop of the last hour of rain radar around home, and a wider map that shows what is
+  on the way (US only, see "Radar" below).
 * **Tropics**: active storms from the US National Hurricane Center, distance from home, outlook maps.
 * **Alerts**: active US National Weather Service alerts for your location, checked every 2 minutes.
 * **News**: headlines from the RSS/Atom feeds you list.
@@ -39,12 +43,39 @@ To retake them: set `HOME_DASHBOARD_HOME` to an empty scratch folder and run
 
 All times are shown in the time zone of the location you set, not the computer's.
 
-Alerts and the tropics page only cover the United States and nearby waters. The forecast works worldwide.
-For a place outside the US the Alerts page says so and the app stops asking the weather service.
+Alerts, the radar and the tropics page only cover the United States and nearby waters. The forecast works
+worldwide. For a place outside the US the Alerts and Radar pages say so and the app stops asking for them.
 
 When a refresh fails, the last data stays on screen with a warning that says how old it is. The home screen
 shows a strip ("Alerts not updated since ...") whenever the alert list is not current. A failed fetch is tried
 again after a minute, then at growing gaps up to the normal interval.
+
+## Radar
+
+The Radar page shows two maps with home in the middle (marked with a ring): one about 190 miles (300 km) across
+and one about 1,120 miles (1,800 km) across. Both play the same loop: up to seven pictures from the last hour,
+ten minutes apart, ending with the newest one, which stays on screen a little longer. The time of the newest
+picture and its age are written next to the maps, in the time zone of your location.
+
+* **Source**: the MRMS base-reflectivity mosaic of NOAA / the US National Weather Service, fetched as map
+  pictures (WMS) from `opengeo.ncep.noaa.gov`. The background map is USGS Topo from The National Map
+  (`basemap.nationalmap.gov`). No key and no account. In the dark theme the map colours are inverted by the app.
+* **Coverage**: the contiguous United States, Alaska, Hawaii, Puerto Rico and Guam. Near the edge of an area
+  (the Canadian border, for example) part of the wide map stays empty. Elsewhere the page says that there is no
+  radar and downloads nothing.
+* **When it downloads**: only while the Radar page is on screen, every 5 minutes (adjustable in Settings).
+  Opening the page loads about 1.4 MB the first time, most of it the two background maps; after that a refresh
+  fetches the list of picture times and one new picture per map, about 0.1 MB with a lot of rain on the map and
+  less otherwise (measured on one rainy evening). A failed download is tried again after a minute, like
+  everything else.
+* **Old pictures never look live**: if a refresh fails, or the radar service itself has nothing newer than
+  20 minutes, the loop stops on the newest picture, the rain turns grey and a bar says how old it is.
+* **Memory**: at most 8 pictures per map are kept, each decoded once and freed as soon as it leaves the loop.
+  Closing the page frees all of them.
+* **Off switch**: Settings → Radar hides the tab; nothing is downloaded for it then.
+
+Radar shows rain and snow in the air, which is not always what reaches the ground, and it can show echoes that
+are not rain. For warnings use the Alerts page and official sources.
 
 ## Build and run
 
@@ -56,7 +87,7 @@ not been configured". Installing a JDK 21 fixes it.
 Windows (PowerShell or cmd):
 
 ```
-.\gradlew :core:test            run the tests
+.\gradlew :core:test :desktop:test    run the tests
 .\gradlew :desktop:run          start the app
 ```
 
@@ -86,7 +117,8 @@ Install from a package:
   It adds Start Menu and Desktop shortcuts.
 * Ubuntu / Raspberry Pi OS: `tar xzf HomeDashboard-portable-1.0.0.tar.gz && cd HomeDashboard && ./install_linux.sh`.
 
-Keys: F11 full screen on/off, Esc leave full screen, F5 refresh everything, Ctrl+1 to Ctrl+8 switch tabs.
+Keys: F11 full screen on/off, Esc leave full screen, F5 refresh everything, Ctrl+1 to Ctrl+9 switch tabs
+(in the order of the tab bar).
 
 ## Set your location
 
@@ -94,6 +126,7 @@ On first start the app asks for a city or ZIP code and lets you pick from the ma
 looked up before you do that. You can change it later in **Settings**, where you can also type coordinates.
 
 Your coordinates (rounded to 4 decimals) are sent to the weather services listed below so they can answer.
+The radar and map services get less: the corners of two map areas around a point rounded to 2 decimals (about 1 km).
 They are stored only in the config file on your computer.
 
 ## Set your news feeds
@@ -113,7 +146,7 @@ Settings are saved in `config.json` in the data folder:
 
 Main fields: `location` (name, lat, lon, timezone), `weatherSource` (`open-meteo` or `nws`), `units`,
 `refresh` (minutes), `secondTimeZone`, `clock24h`, `hourlyHours`, `dailyDays`, `feeds`, `notifyWarnings`,
-`outlookBasins`, `theme`, `kiosk`, `textScale`, `softwareRendering`. The prep checklist is in `prep.json`.
+`outlookBasins`, `radar` (show the Radar tab), `theme`, `kiosk`, `textScale`, `softwareRendering`. The prep checklist is in `prep.json`.
 
 If you edit `config.json` by hand and it can no longer be read, the app starts with default settings, keeps
 your file as `config.json.bad` and shows a warning bar that says so. The same bar appears when a file cannot be
@@ -127,6 +160,8 @@ saved.
 | Forecast (optional, US) | US National Weather Service, `api.weather.gov` | coordinates |
 | Air quality, UV | Open-Meteo | coordinates |
 | Alerts | US National Weather Service | coordinates |
+| Radar pictures (only while the Radar page is open) | NOAA, `opengeo.ncep.noaa.gov` | the corners of two map areas centred within about 1 km of home |
+| Radar background map (once per location and start) | US Geological Survey, `basemap.nationalmap.gov` | the same two map areas |
 | Storms and outlook maps | US National Hurricane Center | nothing about you |
 | News | the feeds you list | nothing about you |
 | City / ZIP search | Open-Meteo geocoding | the text you type |
@@ -155,6 +190,8 @@ National Weather Service asks apps to identify themselves. It is the same for ev
 * Place names in the city search: [GeoNames](https://www.geonames.org/), CC BY 4.0, served through Open-Meteo.
 * Alerts, US forecasts and tropical storm data: NOAA, the US National Weather Service and the National
   Hurricane Center. This project is not affiliated with or endorsed by NOAA.
+* Radar imagery: NOAA / National Weather Service MRMS base reflectivity (public domain). Radar base map:
+  U.S. Geological Survey, The National Map (public domain). Not affiliated with or endorsed by NOAA or USGS.
 * News: the default feeds (NPR, BBC) belong to their publishers and are offered by them for personal use.
   Check each publisher's terms before any other use, or replace the feeds in Settings.
 * Built with Kotlin, Compose Multiplatform, Ktor, OkHttp, kotlinx.serialization and JNA.
@@ -162,7 +199,8 @@ National Weather Service asks apps to identify themselves. It is the same for ev
   [Gradle](https://gradle.org/) project and are under the Apache License 2.0.
 
 The test files under `core/src/test/resources/fixtures` are recorded responses from Open-Meteo and NOAA for
-Tampa, Florida, plus hand-written sample news feeds.
+Tampa, Florida, plus hand-written sample news feeds and a hand-written radar time list. The radar tests use
+made-up pictures; no radar or map imagery is stored in the repository apart from the screenshot above.
 
 ## Licence
 
