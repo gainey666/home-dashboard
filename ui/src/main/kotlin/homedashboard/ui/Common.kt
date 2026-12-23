@@ -50,6 +50,11 @@ interface DashboardPlatform {
     fun openUrl(url: String)
     /** PNG/JPEG/GIF bytes -> bitmap (desktop: Skia; Android: BitmapFactory). */
     fun decodeImage(bytes: ByteArray): ImageBitmap?
+    /**
+     * Optional: free the memory of a picture from [decodeImage] that is no longer shown anywhere, right now.
+     * It is never used again after this call. Default: leave it to the garbage collector.
+     */
+    fun releaseImage(image: ImageBitmap) {}
     /** Optional: e.g. toggle full-screen. Default: just the config flag. */
     fun onKioskChanged(on: Boolean) {}
 }

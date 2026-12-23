@@ -38,6 +38,8 @@ class DashboardController(
     val storms = MutableStateFlow(Loadable<List<Storm>>())
     val outlook = MutableStateFlow(Loadable<List<Outlook>>())
     val news = MutableStateFlow(Loadable<List<NewsItem>>())
+    /** Radar loop for the home location. Only refreshed while the Radar page is open, see [setRadarActive]. */
+    val radar = MutableStateFlow(Loadable<RadarLoop>())
     /** Per-feed error text (feed name -> message). */
     val feedErrors = MutableStateFlow<Map<String, String>>(emptyMap())
     val prep = MutableStateFlow(files?.prep?.load() ?: PrepList.defaults())
@@ -48,7 +50,7 @@ class DashboardController(
     var onNewWarnings: (List<Alert>) -> Unit = {}
     private var seen: MutableSet<String> = files?.seenAlerts?.load()?.toMutableSet() ?: mutableSetOf()
 
-    private enum class Source { FORECAST, ALERTS, AIR, TROPICS, NEWS }
+    private enum class Source { FORECAST, ALERTS, AIR, TROPICS, NEWS, RADAR }
 
     /** One refresh loop per source, so a settings change restarts only the loops it affects. */
     private val jobs = HashMap<Source, Job>()
@@ -56,6 +58,8 @@ class DashboardController(
     private val stateLock = Any()
     private val alertsMutex = Mutex()
     private var outsideSince: Instant? = null
+    private val radarMutex = Mutex()
+    @Volatile private var radarActive = false
     private var refreshAllJob: Job? = null
     private var refreshAllStarted: Instant? = null
 
@@ -69,15 +73,19 @@ class DashboardController(
         jobs.remove(s)?.cancel()
         val c = _config.value
         if (s in NEEDS_LOCATION && !c.location.isSet) return@synchronized
+        // radar: only while its page is open, and never for a place without radar coverage
+        if (s == Source.RADAR && (!radarActive || !radarAvailable(c))) return@synchronized
         val minutes = when (s) {
             Source.FORECAST -> c.refresh.weatherMinutes
             Source.ALERTS -> c.refresh.alertsMinutes
             Source.AIR -> c.refresh.airMinutes
             Source.TROPICS -> c.refresh.tropicsMinutes
             Source.NEWS -> c.refresh.newsMinutes
+            Source.RADAR -> c.refresh.radarMinutes
         }
         jobs[s] = scope.launch {
             var failures = 0
+            if (s == Source.RADAR) delay(radarStartDelayMillis())
             while (true) {
                 val ok = try {
                     when (s) {
@@ -86,6 +94,7 @@ class DashboardController(
                         Source.AIR -> refreshAir()
                         Source.TROPICS -> refreshTropics()
                         Source.NEWS -> refreshNews()
+                        Source.RADAR -> refreshRadar()
                     }
                 } catch (e: CancellationException) {
                     throw e
@@ -113,7 +122,7 @@ class DashboardController(
         return scope.launch {
             listOf(
                 async { refreshForecast() }, async { refreshAlerts(manual = true) }, async { refreshAir() },
-                async { refreshTropics() }, async { refreshNews() },
+                async { refreshTropics() }, async { refreshNews() }, async { if (radarActive) refreshRadar() else true },
             ).awaitAll()
         }.also { refreshAllJob = it }
     }
@@ -219,6 +228,40 @@ class DashboardController(
         return !allFailed
     }
 
+    private fun radarAvailable(c: DashboardConfig): Boolean {
+        val l = c.location
+        return c.radar && l.isSet && Radar.mosaicFor(l.lat!!, l.lon!!) != null
+    }
+
+    /** Leafing through the tabs must not ask the radar service again within its own update rhythm. */
+    private fun radarStartDelayMillis(): Long {
+        val last = radar.value.takeIf { it.error == null && it.value != null }?.updated ?: return 0
+        val since = Duration.between(last, clock())
+        return if (since.isNegative) 0 else (RADAR_MIN_GAP.toMillis() - since.toMillis()).coerceAtLeast(0)
+    }
+
+    /**
+     * The Radar page tells the controller when it is on screen: the radar loop is only downloaded while somebody
+     * can see it (it is by far the largest download of the dashboard). Opening the page refreshes at once.
+     */
+    fun setRadarActive(on: Boolean) {
+        if (radarActive == on) return
+        radarActive = on
+        restart(Source.RADAR)
+    }
+
+    /** One run at a time. Outside radar coverage, or with the page switched off, nothing is requested. */
+    suspend fun refreshRadar(): Boolean = radarMutex.withLock {
+        val c = _config.value
+        val l = c.location
+        if (!radarAvailable(c)) return true
+        load(radar, l) {
+            val loop = api.radar(l.lat!!, l.lon!!, radar.value.value)
+            if (loop.frames.isEmpty()) throw Radar.noPicture()
+            loop
+        }
+    }
+
     suspend fun geocode(query: String): List<Place> = api.geocode(query)
 
     fun updateConfig(new: DashboardConfig) {
@@ -229,6 +272,7 @@ class DashboardController(
                 forecast.value = Loadable(); air.value = Loadable(); alerts.value = Loadable()
                 alertsOutsideCoverage.value = false; outsideSince = null
             }
+            if (o.location != new.location || !new.radar) radar.value = Loadable()
             o
         }
         persist(files?.config, new)
@@ -241,6 +285,7 @@ class DashboardController(
         if (loc || o.airMinutes != n.airMinutes) restart(Source.AIR)
         if (o.tropicsMinutes != n.tropicsMinutes) restart(Source.TROPICS)
         if (old.feeds != new.feeds || old.newsPerFeed != new.newsPerFeed || o.newsMinutes != n.newsMinutes) restart(Source.NEWS)
+        if (loc || old.radar != new.radar || o.radarMinutes != n.radarMinutes) restart(Source.RADAR)
     }
 
     fun setLocation(p: Place) = updateConfig(_config.value.copy(location = HomeLocation(p.label, p.lat, p.lon, p.timezone)))
@@ -262,7 +307,7 @@ class DashboardController(
     }
 
     /** Demo / test: put fixed data in without network. */
-    fun inject(f: Forecast? = null, a: AirQuality? = null, al: List<Alert>? = null, st: List<Storm>? = null, ol: List<Outlook>? = null, n: List<NewsItem>? = null) {
+    fun inject(f: Forecast? = null, a: AirQuality? = null, al: List<Alert>? = null, st: List<Storm>? = null, ol: List<Outlook>? = null, n: List<NewsItem>? = null, r: RadarLoop? = null) {
         val t = clock()
         f?.let { forecast.value = Loadable(it, updated = t) }
         a?.let { air.value = Loadable(it, updated = t) }
@@ -270,10 +315,13 @@ class DashboardController(
         st?.let { storms.value = Loadable(it, updated = t) }
         ol?.let { outlook.value = Loadable(it, updated = t) }
         n?.let { news.value = Loadable(it, updated = t) }
+        r?.let { radar.value = Loadable(it, updated = t) }
     }
 
     companion object {
-        private val NEEDS_LOCATION = setOf(Source.FORECAST, Source.ALERTS, Source.AIR)
+        private val NEEDS_LOCATION = setOf(Source.FORECAST, Source.ALERTS, Source.AIR, Source.RADAR)
+        /** The radar service publishes a new picture about every 2 minutes. */
+        val RADAR_MIN_GAP: Duration = Duration.ofMinutes(2)
         val MANUAL_REFRESH_GAP: Duration = Duration.ofSeconds(10)
         /** How often a location without alert coverage is tried again. */
         val OUTSIDE_RECHECK: Duration = Duration.ofHours(6)

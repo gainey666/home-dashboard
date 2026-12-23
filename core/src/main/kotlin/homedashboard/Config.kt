@@ -27,6 +27,8 @@ data class DashboardConfig(
     val notifyWarnings: Boolean = true,
     /** NHC outlook graphics to show: "atl", "pac" (East Pacific), "cpac". */
     val outlookBasins: List<String> = listOf("atl"),
+    /** Show the Radar tab (US only). Off = the tab is hidden and nothing is downloaded for it. */
+    val radar: Boolean = true,
     /** "system" | "dark" | "light" */
     val theme: String = "system",
     /** Full-screen wall/TV mode (F11 toggles). */
@@ -67,6 +69,7 @@ data class Refresh(
     val tropicsMinutes: Int = 15,
     val airMinutes: Int = 60,
     val newsMinutes: Int = 30,
+    val radarMinutes: Int = 5,
 )
 
 @Serializable

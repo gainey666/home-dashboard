@@ -133,7 +133,7 @@ fun main(args: Array<String>) {
     exitProcess(0)
 }
 
-/** F11 kiosk · Esc leave kiosk · F5 refresh · Ctrl+1..8 tabs. */
+/** F11 kiosk · Esc leave kiosk · F5 refresh · Ctrl+1..9 tabs (in the order of the tab bar). */
 fun handleKey(e: KeyEvent, ctl: DashboardController, ui: DashboardUiState): Boolean {
     if (e.type != KeyEventType.KeyDown) return false
     val cfg = ctl.config.value
@@ -141,25 +141,27 @@ fun handleKey(e: KeyEvent, ctl: DashboardController, ui: DashboardUiState): Bool
         e.key == Key.F11 -> ctl.updateConfig(cfg.copy(kiosk = !cfg.kiosk))
         e.key == Key.Escape && cfg.kiosk -> ctl.updateConfig(cfg.copy(kiosk = false))
         e.key == Key.F5 -> ctl.refreshAll()
-        e.isCtrlPressed && e.key in TAB_KEYS -> ui.tab = Tab.entries[TAB_KEYS.indexOf(e.key)]
+        e.isCtrlPressed && e.key in TAB_KEYS -> Tab.visible(cfg).getOrNull(TAB_KEYS.indexOf(e.key))?.let { ui.tab = it }
         else -> return false
     }
     return true
 }
 
-private val TAB_KEYS = listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six, Key.Seven, Key.Eight)
+private val TAB_KEYS = listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six, Key.Seven, Key.Eight, Key.Nine)
 
 /** Headless screenshots of every tab with live data (1920x1080, dark + a light status screen). */
 fun takeShots(ctl: DashboardController, platform: DesktopPlatform, dir: File, log: FileLog) {
     dir.mkdirs()
     runBlocking {
         log.log("shots: loading live data for ${ctl.config.value.location}")
-        ctl.refreshForecast(); ctl.refreshAlerts(); ctl.refreshAir(); ctl.refreshTropics(); ctl.refreshNews()
+        ctl.refreshForecast(); ctl.refreshAlerts(); ctl.refreshAir(); ctl.refreshTropics(); ctl.refreshNews(); ctl.refreshRadar()
         log.log("shots: forecast=${ctl.forecast.value.error ?: "ok"} alerts=${ctl.alerts.value.value?.size ?: ctl.alerts.value.error} " +
-            "storms=${ctl.storms.value.value?.size ?: ctl.storms.value.error} outlook=${ctl.outlook.value.value?.size} news=${ctl.news.value.value?.size} errors=${ctl.feedErrors.value}")
+            "storms=${ctl.storms.value.value?.size ?: ctl.storms.value.error} outlook=${ctl.outlook.value.value?.size} news=${ctl.news.value.value?.size} errors=${ctl.feedErrors.value} " +
+            "radar=${ctl.radar.value.error ?: ctl.radar.value.value?.let { "${it.frames.size} frames, newest ${it.newest}, maps ${listOfNotNull(it.baseLocal, it.baseRegional).size}/2" }}")
     }
     fun shot(name: String, tab: Tab, dark: Boolean, waitMs: Long = 600) {
         val ui = DashboardUiState(tab)
+        ui.radarAnimate = false   // a still of the newest picture
         if (tab == Tab.ALERTS) ui.expandedAlert = ctl.alerts.value.value?.firstOrNull()?.id
         val scene = ImageComposeScene(1920, 1080, Density(1f)) {
             DashboardTheme(if (dark) DarkPalette else LightPalette, ctl.config.value.textScale) { HomeDashboard(ctl, platform, ui) }
@@ -181,4 +183,5 @@ fun takeShots(ctl: DashboardController, platform: DesktopPlatform, dir: File, lo
     shot("06_news.png", Tab.NEWS, true)
     shot("07_prep.png", Tab.PREP, true)
     shot("08_settings.png", Tab.SETTINGS, true)
+    shot("09_radar.png", Tab.RADAR, true, waitMs = 2500)   // pictures are decoded off the UI thread
 }

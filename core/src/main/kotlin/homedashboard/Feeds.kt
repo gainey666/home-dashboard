@@ -17,7 +17,7 @@ import javax.xml.parsers.DocumentBuilderFactory
 object Feeds {
     data class RawItem(val title: String, val link: String, val descriptionHtml: String, val published: Instant?)
 
-    private fun factory(): DocumentBuilderFactory = DocumentBuilderFactory.newInstance().apply {
+    internal fun factory(): DocumentBuilderFactory = DocumentBuilderFactory.newInstance().apply {
         isNamespaceAware = true
         isExpandEntityReferences = false
         for ((f, v) in listOf(

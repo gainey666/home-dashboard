@@ -34,6 +34,8 @@ class HttpError(val code: Int, msg: String) : Exception(msg)
  *  - Open-Meteo / NWS / air quality: the home coordinates (4 decimals)
  *  - geocoding: the typed city/ZIP
  *  - NHC + news feeds: plain GETs, nothing about the user
+ *  - radar (only while the Radar page is open): two map boxes around home, centre rounded to 2 decimals,
+ *    to NOAA (radar pictures) and USGS (background map)
  * The same User-Agent is sent everywhere: app name + project page (the contact api.weather.gov asks for).
  * It is identical for every install: no e-mail, no install id.
  */
@@ -62,8 +64,8 @@ open class HomeApi(private val http: HttpClient, private val userAgent: String =
         return r
     }
 
-    suspend fun text(url: String, accept: String? = null): String = get(url, accept).bodyAsText()
-    suspend fun bytes(url: String): ByteArray = get(url).readRawBytes()
+    open suspend fun text(url: String, accept: String? = null): String = get(url, accept).bodyAsText()
+    open suspend fun bytes(url: String): ByteArray = get(url).readRawBytes()
 
     private var pointCache: Pair<String, Nws.Point>? = null
 
@@ -98,5 +100,54 @@ open class HomeApi(private val http: HttpClient, private val userAgent: String =
     open suspend fun storms(): List<Storm> = Tropics.parseCurrentStorms(text(Tropics.CURRENT_STORMS_URL))
     open suspend fun outlook(): List<Outlook> = Tropics.parseOutlook(text(Tropics.GTWO_URL))
     open suspend fun geocode(query: String): List<Place> = OpenMeteo.parseGeocode(text(OpenMeteo.geocodeUrl(query)))
+
+    /**
+     * The radar loop for a place inside radar coverage. Frames already in [prev] (same place, same time) are
+     * reused, so a normal refresh downloads the list of times and one new frame per map.
+     * Fails when the newest frame cannot be loaded; an older frame that fails is left out.
+     */
+    open suspend fun radar(lat: Double, lon: Double, prev: RadarLoop? = null): RadarLoop {
+        val m = Radar.mosaicFor(lat, lon) ?: throw IOException(Radar.OUTSIDE_COVERAGE)
+        val (cLat, cLon) = Radar.centre(lat, lon)
+        val want = Radar.pickFrames(Radar.parseTimes(text(Radar.capabilitiesUrl(m))))
+        if (want.isEmpty()) throw Radar.noTimes()
+        val keep = prev?.takeIf { it.isFor(m, cLat, cLon) }
+        val have = keep?.frames.orEmpty().associateBy { it.time }
+        val local = Radar.box(cLat, cLon, RadarView.LOCAL)
+        val regional = Radar.box(cLat, cLon, RadarView.REGIONAL)
+        val got = HashMap<java.time.Instant, RadarFrame>()
+        // newest first: if that one fails the whole refresh fails at once and the old loop stays, with its age
+        for (t in want.asReversed()) {
+            val known = have[t]
+            if (known != null) { got[t] = known; continue }
+            try {
+                got[t] = RadarFrame(t, radarPicture(m, RadarView.LOCAL, local, t), radarPicture(m, RadarView.REGIONAL, regional, t))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (t == want.last()) throw e
+            }
+        }
+        return RadarLoop(m, cLat, cLon, want.mapNotNull { got[it] },
+            keep?.baseLocal ?: backgroundMap(local), keep?.baseRegional ?: backgroundMap(regional))
+    }
+
+    private suspend fun radarPicture(m: Radar.Mosaic, view: RadarView, box: Radar.Box, time: java.time.Instant): ByteArray {
+        for (format in Radar.FRAME_FORMATS) {
+            val b = bytes(Radar.frameUrl(m, view, box, time, format))
+            if (Radar.isFrame(b, view)) return b
+        }
+        throw Radar.noPicture()
+    }
+
+    /** The background map is optional: without it the radar is drawn on a plain panel. Tried again on the next refresh. */
+    private suspend fun backgroundMap(box: Radar.Box): ByteArray? = try {
+        bytes(Radar.baseMapUrl(box)).takeIf(Radar::isPicture)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
+    }
+
     open suspend fun feed(f: Feed, max: Int): List<NewsItem> = Feeds.parse(f.name, text(f.url, "application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.5"), max)
 }

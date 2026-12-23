@@ -127,7 +127,8 @@ fun SettingsTab(ctl: DashboardController, platform: DashboardPlatform) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("Settings", style = MaterialTheme.typography.headlineMedium)
         Text("Privacy: no account, no API keys, no tracking. Only your home coordinates go to Open-Meteo / api.weather.gov " +
-            "(forecast, air quality, alerts); NHC and news feeds are plain downloads. Saved in config.json.", style = MaterialTheme.typography.bodyMedium, color = p.dim)
+            "(forecast, air quality, alerts); while the Radar page is open, NOAA and the U.S. Geological Survey are asked for maps of the area " +
+            "around home (to about 1 km). NHC and news feeds are plain downloads. Saved in config.json.", style = MaterialTheme.typography.bodyMedium, color = p.dim)
 
         Card(Modifier.fillMaxWidth()) {
             SectionTitle("Home location")
@@ -185,6 +186,14 @@ fun SettingsTab(ctl: DashboardController, platform: DashboardPlatform) {
             NumberSlider("Tropics (NHC)", r.tropicsMinutes, 5, 60, 5) { set(cfg.copy(refresh = r.copy(tropicsMinutes = it))) }
             NumberSlider("Air quality", r.airMinutes, 15, 180, 15) { set(cfg.copy(refresh = r.copy(airMinutes = it))) }
             NumberSlider("News", r.newsMinutes, 10, 180, 10) { set(cfg.copy(refresh = r.copy(newsMinutes = it))) }
+            NumberSlider("Radar (while its page is open)", r.radarMinutes, 5, 30, 5) { set(cfg.copy(refresh = r.copy(radarMinutes = it))) }
+        }
+
+        Card(Modifier.fillMaxWidth()) {
+            SectionTitle("Radar")
+            Toggle("Show the Radar tab (US only)", cfg.radar) { set(cfg.copy(radar = it)) }
+            Text("Rain radar from NOAA / National Weather Service over a map from the U.S. Geological Survey. Pictures are only " +
+                "downloaded while the Radar page is on screen. Off: the tab is hidden and nothing is downloaded for it.", style = MaterialTheme.typography.bodySmall)
         }
 
         Card(Modifier.fillMaxWidth()) {

@@ -1,9 +1,14 @@
 package homedashboard.desktop
 
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asComposeImageBitmap
+import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import com.sun.jna.platform.win32.Advapi32Util
 import com.sun.jna.platform.win32.WinReg
+import org.jetbrains.skia.Bitmap
+import org.jetbrains.skia.ColorAlphaType
+import org.jetbrains.skia.ImageInfo
 import homedashboard.Alert
 import homedashboard.ui.DashboardPlatform
 import java.awt.SystemTray
@@ -121,7 +126,20 @@ class DesktopPlatform(private val log: FileLog, var kioskHook: (Boolean) -> Unit
     }
 
     override fun decodeImage(bytes: ByteArray): ImageBitmap? =
-        runCatching { org.jetbrains.skia.Image.makeFromEncoded(bytes).toComposeImageBitmap() }.getOrNull()
+        runCatching {
+            // Pixels are copied straight into a bitmap and every helper object is closed here, so that closing the
+            // bitmap later (releaseImage) really frees the memory instead of leaving it to a garbage collection.
+            val encoded = org.jetbrains.skia.Image.makeFromEncoded(bytes)
+            try {
+                val bitmap = Bitmap()
+                bitmap.allocPixels(ImageInfo.makeN32(encoded.width, encoded.height, ColorAlphaType.PREMUL))
+                if (encoded.readPixels(bitmap)) { bitmap.setImmutable(); bitmap.asComposeImageBitmap() }
+                else { bitmap.close(); encoded.toComposeImageBitmap() }
+            } finally { encoded.close() }
+        }.getOrNull()
+
+    /** Skia keeps the pixels outside the Java heap; closing gives them back at once instead of at some later garbage collection. */
+    override fun releaseImage(image: ImageBitmap) { runCatching { image.asSkiaBitmap().close() }.onFailure { log.log("release image failed: $it") } }
 
     override fun onKioskChanged(on: Boolean) = kioskHook(on)
 }

@@ -39,12 +39,19 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import homedashboard.DashboardConfig
 import homedashboard.DashboardController
 import homedashboard.Insights
 import homedashboard.Place
 
 enum class Tab(val label: String) {
-    HOME("Home"), HOURLY("Hourly"), DAILY("Daily"), TROPICS("Tropics"), ALERTS("Alerts"), NEWS("News"), PREP("Prep list"), SETTINGS("Settings")
+    HOME("Home"), HOURLY("Hourly"), DAILY("Daily"), RADAR("Radar"), TROPICS("Tropics"), ALERTS("Alerts"), NEWS("News"), PREP("Prep list"), SETTINGS("Settings")
+    ;
+
+    companion object {
+        /** The tabs in the bar, in order (Ctrl+1, Ctrl+2, ...). The Radar tab can be switched off in Settings. */
+        fun visible(cfg: DashboardConfig): List<Tab> = entries.filter { it != RADAR || cfg.radar }
+    }
 }
 
 /** UI-only state the host may drive (e.g. start on a tab, or screenshot automation). */
@@ -53,6 +60,8 @@ class DashboardUiState(initial: Tab = Tab.HOME) {
     var tab by mutableStateOf(initial)
     var expandedAlert by mutableStateOf<String?>(null)
     var newsFeed by mutableStateOf<String?>(null)
+    /** False = the radar stands still on its newest picture (screenshots). */
+    var radarAnimate by mutableStateOf(true)
 }
 
 /**
@@ -76,7 +85,7 @@ fun HomeDashboard(
     Column(Modifier.fillMaxSize().background(p.bg)) {
         // ---- tab bar
         Row(Modifier.fillMaxWidth().background(p.panel).padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            for (t in Tab.entries) {
+            for (t in Tab.visible(cfg)) {
                 val sel = state.tab == t
                 val n = if (t == Tab.ALERTS) alerts.value?.size ?: 0 else 0
                 val label = if (n > 0) "${t.label} ($n)" else t.label
@@ -104,12 +113,15 @@ fun HomeDashboard(
             TextButton(onClick = { ctl.dismissStatus() }) { Text("Dismiss") }
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            val needsLocation = !cfg.location.isSet && state.tab in setOf(Tab.HOME, Tab.HOURLY, Tab.DAILY, Tab.ALERTS)
+            // a tab that was switched off while it was open falls back to the status screen
+            val tab = if (state.tab in Tab.visible(cfg)) state.tab else Tab.HOME
+            val needsLocation = !cfg.location.isSet && tab in setOf(Tab.HOME, Tab.HOURLY, Tab.DAILY, Tab.RADAR, Tab.ALERTS)
             if (needsLocation) FirstRunPrompt(ctl)
-            else when (state.tab) {
+            else when (tab) {
                 Tab.HOME -> StatusScreen(ctl, state, now, applianceSlot)
                 Tab.HOURLY -> HourlyTab(ctl, now)
                 Tab.DAILY -> DailyTab(ctl, now)
+                Tab.RADAR -> RadarTab(ctl, platform, state, now)
                 Tab.TROPICS -> TropicsTab(ctl, platform, now)
                 Tab.ALERTS -> AlertsTab(ctl, platform, state, now)
                 Tab.NEWS -> NewsTab(ctl, platform, state, now)
@@ -130,8 +142,9 @@ fun FirstRunPrompt(ctl: DashboardController) {
             Text("Set your home location", style = MaterialTheme.typography.headlineMedium)
             Spacer(Modifier.height(8.dp))
             Text("Search a city or US ZIP code. Only the coordinates you pick are sent to the forecast services " +
-                "(Open-Meteo, National Weather Service). No account, no API key, no tracking.\n" +
-                "The forecast works worldwide. Weather alerts and the tropics page are only available for US locations.", style = MaterialTheme.typography.bodyMedium, color = p.dim)
+                "(Open-Meteo, National Weather Service); the Radar page asks NOAA and the U.S. Geological Survey for maps of the area. " +
+                "No account, no API key, no tracking.\n" +
+                "The forecast works worldwide. Weather alerts, the radar and the tropics page are only available for US locations.", style = MaterialTheme.typography.bodyMedium, color = p.dim)
             Spacer(Modifier.height(16.dp))
             LocationSearch(ctl)
         }
