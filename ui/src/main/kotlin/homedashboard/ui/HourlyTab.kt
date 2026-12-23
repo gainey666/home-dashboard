@@ -153,7 +153,7 @@ private fun DrawScope.drawHourly(hrs: List<Hour>, u: Units, zone: ZoneId, h24: B
             if (i % 3 == 0) {
                 drawCircle(p.temp, 5f, Offset(x(i), y(t)))
                 // the higher value has its number above its line, the lower one below: both lines are between the two
-                // numbers, so these never meet, and neither line runs through one
+                // numbers, so these never meet (a line that rises or falls steeply can touch the edge of one)
                 val fl = hr.feels
                 val feelsWarmer = fl != null && fl > t
                 number(i, t, above = !feelsWarmer, label)
