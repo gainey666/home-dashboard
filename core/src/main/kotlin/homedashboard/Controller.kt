@@ -81,7 +81,7 @@ class DashboardController(
             Source.AIR -> c.refresh.airMinutes
             Source.TROPICS -> c.refresh.tropicsMinutes
             Source.NEWS -> c.refresh.newsMinutes
-            Source.RADAR -> c.refresh.radarMinutes
+            Source.RADAR -> Radar.intervalMinutes(c.refresh.radarMinutes)
         }
         jobs[s] = scope.launch {
             var failures = 0

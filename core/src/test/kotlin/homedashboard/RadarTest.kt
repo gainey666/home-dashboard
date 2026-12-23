@@ -189,9 +189,42 @@ class RadarTest {
         assertEquals(RadarHealth.CURRENT, Radar.health(Loadable(loop(now.minus(Radar.OLD_PICTURE)), updated = now), now, 5))
         assertEquals(RadarHealth.OLD_PICTURE, Radar.health(Loadable(loop(now.minus(Radar.OLD_PICTURE).minusSeconds(1)), updated = now), now, 5))
         assertEquals(RadarHealth.OLD_PICTURE, Radar.health(Loadable(RadarLoop(conus, tampaLat, tampaLon, emptyList(), null, null), updated = now), now, 5))
+        // a picture that was recent when it came and grew old while waiting for the next refresh: not the service's fault
+        val waiting = Loadable(loop(now.minusSeconds(21 * 60)), updated = now.minusSeconds(9 * 60))
+        assertEquals(RadarHealth.AGED, Radar.health(waiting, now, 5))
+        assertEquals(now.plusSeconds(60), Radar.nextRefresh(waiting, 10))
         // nothing loaded yet: nothing to distrust
         assertEquals(RadarHealth.CURRENT, Radar.health(Loadable(), now, 5))
         assertEquals(RadarHealth.FAILED, Radar.health(Loadable(error = "HTTP 503 from ${Radar.HOST}"), now, 5))
+    }
+
+    /** An interval from an older config (the slider once went to 30) must not grey a healthy radar between refreshes. */
+    @Test fun longIntervalFromAnOldConfigIsCapped() {
+        assertEquals(10, Radar.MAX_INTERVAL_MINUTES)
+        assertEquals(10, Radar.intervalMinutes(30)); assertEquals(5, Radar.intervalMinutes(5)); assertEquals(1, Radar.intervalMinutes(0))
+        val now = t("2025-06-01T18:20:00Z")
+        fun at(pictureAgeAtRefresh: Long, sinceRefresh: Long): RadarHealth {
+            val updated = now.minusSeconds(sinceRefresh * 60)
+            val l = RadarLoop(conus, tampaLat, tampaLon, listOf(RadarFrame(updated.minusSeconds(pictureAgeAtRefresh * 60), png(), png())), null, null)
+            return Radar.health(Loadable(l, updated = updated), now, 30)
+        }
+        // refreshed every 10 minutes at most, a normal picture (up to 6 minutes old on arrival) stays current all the way
+        for (age in 2L..6L) for (since in 0L..10L) assertEquals(RadarHealth.CURRENT, at(age, since), "picture $age min old, $since min after the refresh")
+        // the reported case: 4 minutes old on arrival, 17 minutes later. Not current, but never blamed on the service
+        assertEquals(RadarHealth.AGED, at(4, 17))
+        // a refresh that is really overdue says so
+        assertEquals(RadarHealth.NOT_REFRESHED, at(4, 21))
+        // the worst wait that still counts as refreshed, with the slowest normal picture, stays inside the limit
+        assertTrue(Duration.ofMinutes(Radar.MAX_INTERVAL_MINUTES + 6L) < Radar.OLD_PICTURE)
+    }
+
+    @Test fun rangeRings() {
+        // 50 miles on a map that is 300 km wide
+        assertEquals(80.4672 / 300, RadarView.LOCAL.ringRadius(50), 1e-9)
+        for (v in RadarView.entries) for (m in v.ringMiles) {
+            // the whole ring is on the map: its diameter is less than the map's height (width / ASPECT)
+            assertTrue(v.ringRadius(m) * 2 < 1 / Radar.ASPECT, "$m mi on $v")
+        }
     }
 
     // ---- downloading

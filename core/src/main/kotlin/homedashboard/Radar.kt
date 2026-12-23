@@ -13,13 +13,16 @@ import kotlin.math.roundToLong
 import kotlin.math.tan
 
 /** The two maps on the Radar page: close around home, and a wide one that shows what is coming. */
-enum class RadarView(val halfWidthKm: Double, val pixelWidth: Int, val pixelHeight: Int) {
+enum class RadarView(val halfWidthKm: Double, val pixelWidth: Int, val pixelHeight: Int, val ringMiles: List<Int>) {
     // The radar data is a 1 km grid. The close map asks for a little more than one pixel per kilometre and lets the
     // screen smooth it when enlarging: that looks like rain instead of square blocks, and needs a quarter of the memory.
-    LOCAL(150.0, 400, 320), REGIONAL(900.0, 800, 640);
+    LOCAL(150.0, 400, 320, listOf(25, 50)), REGIONAL(900.0, 800, 640, listOf(250));
 
     val widthKm: Int get() = (halfWidthKm * 2).toInt()
     val widthMiles: Int get() = (halfWidthKm * 2 / 1.609344 / 10).roundToLong().toInt() * 10
+
+    /** Radius of a distance ring around home ([ringMiles]) as a share of the map's width. */
+    fun ringRadius(miles: Int): Double = miles * 1.609344 / (halfWidthKm * 2)
 }
 
 /** One moment of the loop: the same radar time drawn for both maps (PNG bytes; decoding is the UI's job). */
@@ -51,8 +54,10 @@ enum class RadarHealth {
     FAILED,
     /** No refresh for a while (the page was closed, or the computer slept). */
     NOT_REFRESHED,
-    /** The refresh worked, but the service itself has nothing recent. */
+    /** The refresh worked, but the service itself had nothing recent to give. */
     OLD_PICTURE,
+    /** The last refresh brought a recent picture, and that picture has grown old while waiting for the next refresh. */
+    AGED,
 }
 
 /**
@@ -95,6 +100,15 @@ object Radar {
     const val STALE_FACTOR = 2
     /** A newest picture older than this is not "current", even right after a successful refresh. */
     val OLD_PICTURE: Duration = Duration.ofMinutes(20)
+    /**
+     * Longest time between two refreshes. A new picture is normally 2 to 6 minutes old when it arrives, so with a
+     * longer wait a healthy radar would pass [OLD_PICTURE] between refreshes and turn grey for no reason.
+     */
+    const val MIN_INTERVAL_MINUTES = 5
+    const val MAX_INTERVAL_MINUTES = 10
+
+    /** The refresh interval that is really used, whatever the config file says. */
+    fun intervalMinutes(configured: Int): Int = configured.coerceIn(1, MAX_INTERVAL_MINUTES)
 
     /** Null = no radar for this place (outside the United States). */
     fun mosaicFor(lat: Double, lon: Double): Mosaic? = MOSAICS.firstOrNull { it.contains(lat, lon) }
@@ -186,17 +200,26 @@ object Radar {
     private fun int(b: ByteArray, at: Int) =
         ((b[at].toInt() and 0xFF) shl 24) or ((b[at + 1].toInt() and 0xFF) shl 16) or ((b[at + 2].toInt() and 0xFF) shl 8) or (b[at + 3].toInt() and 0xFF)
 
-    /** Only [RadarHealth.CURRENT] may be shown as live radar. Judged by the time of the newest picture, not of the download. */
+    /**
+     * Only [RadarHealth.CURRENT] may be shown as live radar. Judged by the time of the newest picture, not of the
+     * download. The service is only blamed ([RadarHealth.OLD_PICTURE]) for a picture that was already old when it
+     * was fetched; one that grew old since then is [RadarHealth.AGED]. [intervalMinutes] is the configured value.
+     */
     fun health(l: Loadable<RadarLoop>, now: Instant, intervalMinutes: Int): RadarHealth {
         val newest = l.value?.newest
+        val updated = l.updated
         return when {
             l.error != null -> RadarHealth.FAILED
             l.value == null -> RadarHealth.CURRENT
-            Freshness.isStale(l.updated, now, intervalMinutes, STALE_FACTOR) -> RadarHealth.NOT_REFRESHED
-            newest == null || Duration.between(newest, now) > OLD_PICTURE -> RadarHealth.OLD_PICTURE
+            updated == null || Freshness.isStale(updated, now, intervalMinutes(intervalMinutes), STALE_FACTOR) -> RadarHealth.NOT_REFRESHED
+            newest == null || Duration.between(newest, updated) > OLD_PICTURE -> RadarHealth.OLD_PICTURE
+            Duration.between(newest, now) > OLD_PICTURE -> RadarHealth.AGED
             else -> RadarHealth.CURRENT
         }
     }
+
+    /** When the next regular refresh is due (null before the first one). */
+    fun nextRefresh(l: Loadable<RadarLoop>, intervalMinutes: Int): Instant? = l.updated?.plusSeconds(intervalMinutes(intervalMinutes) * 60L)
 
     /** Download errors in plain words. */
     fun noPicture(): IOException = IOException("The radar service ($HOST) did not send a picture")

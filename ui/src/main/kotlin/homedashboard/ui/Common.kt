@@ -25,7 +25,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -55,6 +59,16 @@ interface DashboardPlatform {
      * It is never used again after this call. Default: leave it to the garbage collector.
      */
     fun releaseImage(image: ImageBitmap) {}
+    /**
+     * A copy of [image] with [filter] applied to every pixel. Made once, so that drawing the result on every screen
+     * frame costs no more than drawing a plain picture (a colour filter at draw time is slow without a graphics card).
+     * The copy is given back with [releaseImage] like a decoded picture.
+     */
+    fun filteredCopy(image: ImageBitmap, filter: ColorFilter): ImageBitmap {
+        val out = ImageBitmap(image.width, image.height)
+        Canvas(out).drawImage(image, Offset.Zero, Paint().apply { colorFilter = filter })
+        return out
+    }
     /** Optional: e.g. toggle full-screen. Default: just the config flag. */
     fun onKioskChanged(on: Boolean) {}
 }

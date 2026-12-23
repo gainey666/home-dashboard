@@ -42,6 +42,7 @@ import homedashboard.DashboardController
 import homedashboard.Feed
 import homedashboard.HomeLocation
 import homedashboard.PrepList
+import homedashboard.Radar
 import java.time.ZoneId
 import kotlin.math.roundToInt
 
@@ -186,7 +187,7 @@ fun SettingsTab(ctl: DashboardController, platform: DashboardPlatform) {
             NumberSlider("Tropics (NHC)", r.tropicsMinutes, 5, 60, 5) { set(cfg.copy(refresh = r.copy(tropicsMinutes = it))) }
             NumberSlider("Air quality", r.airMinutes, 15, 180, 15) { set(cfg.copy(refresh = r.copy(airMinutes = it))) }
             NumberSlider("News", r.newsMinutes, 10, 180, 10) { set(cfg.copy(refresh = r.copy(newsMinutes = it))) }
-            NumberSlider("Radar (while its page is open)", r.radarMinutes, 5, 30, 5) { set(cfg.copy(refresh = r.copy(radarMinutes = it))) }
+            NumberSlider("Radar (while its page is open)", Radar.intervalMinutes(r.radarMinutes).coerceAtLeast(Radar.MIN_INTERVAL_MINUTES), Radar.MIN_INTERVAL_MINUTES, Radar.MAX_INTERVAL_MINUTES, 1) { set(cfg.copy(refresh = r.copy(radarMinutes = it))) }
         }
 
         Card(Modifier.fillMaxWidth()) {

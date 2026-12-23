@@ -1,12 +1,15 @@
 package homedashboard.desktop
 
 import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.unit.Density
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.EncodedImageFormat
@@ -24,6 +27,10 @@ import homedashboard.ui.DashboardPlatform
 import homedashboard.ui.DashboardTheme
 import homedashboard.ui.DashboardUiState
 import homedashboard.ui.HomeDashboard
+import homedashboard.ui.LightPalette
+import homedashboard.ui.Palette
+import homedashboard.ui.RadarLayout
+import homedashboard.ui.RadarPlayback
 import homedashboard.ui.RadarPictures
 import homedashboard.ui.Tab
 import java.awt.Color
@@ -33,11 +40,14 @@ import java.io.File
 import java.io.IOException
 import java.lang.management.ManagementFactory
 import java.time.Instant
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import javax.imageio.ImageIO
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** The Radar page with made-up pictures (plain green "rain" everywhere): memory stays bounded, old radar never looks live. */
@@ -56,11 +66,115 @@ class RadarPageTest {
     private fun frame(time: Instant) = RadarFrame(time, local, regional)
     private fun loop(frames: List<RadarFrame>) = RadarLoop(conus, 27.95, -82.46, frames, null, null)
 
-    /** Counts what is decoded and what is given back. */
-    private class Counting(private val real: DashboardPlatform) : DashboardPlatform by real {
+    /** A made-up background map of the real size: light, with a grid of grey "roads". */
+    private val baseMap: ByteArray by lazy {
+        val img = BufferedImage(Radar.BASE_WIDTH, Radar.BASE_HEIGHT, BufferedImage.TYPE_INT_RGB)
+        img.createGraphics().apply {
+            color = Color(236, 236, 228); fillRect(0, 0, img.width, img.height)
+            color = Color(150, 150, 150)
+            for (x in 0 until img.width step 40) drawLine(x, 0, x, img.height)
+            for (y in 0 until img.height step 40) drawLine(0, y, img.width, y)
+            dispose()
+        }
+        ByteArrayOutputStream().also { ImageIO.write(img, "png", it) }.toByteArray()
+    }
+    private fun loopWithMaps(frames: List<RadarFrame>) = RadarLoop(conus, 27.95, -82.46, frames, baseMap, baseMap)
+
+    /** Counts what is made (decoded, or copied with a colour filter) and what is given back. */
+    private class Counting(private val real: DashboardPlatform, private val beforeDecode: () -> Unit = {}) : DashboardPlatform by real {
         val decoded = AtomicInteger(); val released = AtomicInteger()
-        override fun decodeImage(bytes: ByteArray): ImageBitmap? = real.decodeImage(bytes)?.also { decoded.incrementAndGet() }
+        val alive: Int get() = decoded.get() - released.get()
+        override fun decodeImage(bytes: ByteArray): ImageBitmap? { beforeDecode(); return real.decodeImage(bytes)?.also { decoded.incrementAndGet() } }
+        override fun filteredCopy(image: ImageBitmap, filter: ColorFilter): ImageBitmap = real.filteredCopy(image, filter).also { decoded.incrementAndGet() }
         override fun releaseImage(image: ImageBitmap) { released.incrementAndGet(); real.releaseImage(image) }
+    }
+
+    /** Leaving the page (or a newer loop arriving) while pictures are being decoded must not leave them to the garbage collector. */
+    @Test fun cancelledWhileDecodingGivesEveryPictureBack() = runBlocking<Unit> {
+        val start = Instant.parse("2025-06-01T18:00:00Z")
+        val frames = (0 until 7).map { frame(start.plusSeconds(600L * it)) }
+        // called from one thread of its own (like the window's thread), and from the pool that also does the decoding:
+        // the two take different ways through the coroutine library
+        val ownThread = java.util.concurrent.Executors.newSingleThreadExecutor().asCoroutineDispatcher()
+        try {
+            for (caller in listOf(ownThread, Dispatchers.Default)) {
+                val started = CountDownLatch(1); val go = CountDownLatch(1)
+                val platform = Counting(DesktopPlatform(log)) { started.countDown(); go.await(20, TimeUnit.SECONDS) }
+                val pictures = RadarPictures(platform, releaseDelayMs = 0)
+                val job = launch(caller) { pictures.show(loopWithMaps(frames), darkMap = true, greyNewest = true) }
+                assertTrue(started.await(20, TimeUnit.SECONDS), "decoding started")
+                job.cancel()
+                go.countDown()
+                job.join()
+                assertTrue(job.isCancelled)
+                // decoding ran to its end (14 radar pictures, 2 maps and their 2 dark copies, 2 grey copies of the newest
+                // picture), nothing was shown, everything was given back
+                assertEquals(20, platform.decoded.get(), "$caller")
+                assertEquals(0, pictures.decoded, "$caller"); assertEquals(0, platform.alive, "$caller")
+            }
+        } finally { ownThread.close() }
+        val platform = Counting(DesktopPlatform(log))
+        val pictures = RadarPictures(platform, releaseDelayMs = 0)
+        // the page works normally afterwards; the light originals of the dark maps are not kept
+        pictures.show(loopWithMaps(frames), darkMap = true)
+        assertEquals(16, pictures.decoded); assertEquals(16, platform.alive)
+        val before = platform.decoded.get()
+        pictures.show(loopWithMaps(frames), darkMap = true)
+        assertEquals(before, platform.decoded.get(), "nothing is made again for the same loop and theme")
+        // switching the theme makes the two maps again and frees the old ones; the radar pictures are kept
+        pictures.show(loopWithMaps(frames), darkMap = false)
+        assertEquals(before + 2, platform.decoded.get()); assertEquals(16, platform.alive)
+        // not current any more: one colourless copy of the newest picture per map, made once, freed when current again
+        pictures.show(loopWithMaps(frames), greyNewest = true)
+        assertEquals(18, pictures.decoded); assertEquals(18, platform.alive); assertEquals(before + 4, platform.decoded.get())
+        pictures.show(loopWithMaps(frames), greyNewest = true)
+        assertEquals(before + 4, platform.decoded.get())
+        pictures.show(loopWithMaps(frames))
+        assertEquals(16, pictures.decoded); assertEquals(16, platform.alive)
+        pictures.clear()
+        assertEquals(0, platform.alive)
+    }
+
+    @Test fun loopCutsBackToTheOldestPictureWithoutBlending() {
+        val n = 7
+        // forward steps blend two neighbouring pictures
+        for (i in 0 until n - 1) { assertEquals(i + 1, RadarPlayback.next(i, n)); assertTrue(RadarPlayback.fadesInto(i + 1, i)) }
+        // newest back to oldest: a cut, pictures an hour apart are never blended
+        assertEquals(0, RadarPlayback.next(n - 1, n)); assertFalse(RadarPlayback.fadesInto(0, n - 1))
+        assertEquals(0, RadarPlayback.next(0, 1)); assertFalse(RadarPlayback.fadesInto(0, 0))
+        // the time label and the tick stand for the picture that is drawn stronger
+        assertEquals(2, RadarPlayback.labelled(2, 3, 0.1f)); assertEquals(2, RadarPlayback.labelled(2, 3, 0.49f))
+        assertEquals(3, RadarPlayback.labelled(2, 3, 0.5f)); assertEquals(3, RadarPlayback.labelled(2, 3, 1f))
+    }
+
+    @Test fun layoutFitsEveryWindowShape() {
+        val gap = RadarLayout.GAP
+        // 1920x1080 and 1366x768 (page area without tab bar, heading and padding): the close map at full height, the rest beside it
+        for ((w, h) in listOf(1888f to 896f, 1334f to 584f)) {
+            val p = RadarLayout.plan(w, h)
+            assertEquals(RadarLayout.Kind.BESIDE, p.kind, "$w x $h")
+            assertEquals(h * 1.25f, p.localWidth, 0.5f)
+            assertTrue(p.localWidth + gap + p.regionalWidth <= w + 0.5f)
+            // the text block fits under the wider map
+            assertTrue(p.regionalWidth / 1.25f + RadarLayout.INFO_HEIGHT <= h + 0.5f, "$w x $h")
+        }
+        // 2560x1080: three in a row, no empty band between the maps, and the text keeps its column
+        val wide = RadarLayout.plan(2528f, 896f)
+        assertEquals(RadarLayout.Kind.ACROSS, wide.kind)
+        assertTrue(wide.regionalWidth > 900f, "wider map is ${wide.regionalWidth} wide")
+        assertTrue(wide.localWidth + gap + wide.regionalWidth + gap + RadarLayout.INFO_WIDTH <= 2528f + 0.5f)
+        // 1280x1024: the close map cannot have the full height, it takes its share of the width
+        val square = RadarLayout.plan(1248f, 840f)
+        assertEquals(RadarLayout.Kind.BESIDE, square.kind); assertEquals(1248f * 0.62f, square.localWidth, 0.5f)
+        // 1080x1920 upright: stacked, both maps large, the text keeps its height
+        val tall = RadarLayout.plan(1048f, 1736f)
+        assertEquals(RadarLayout.Kind.STACKED, tall.kind)
+        assertTrue(tall.localWidth > 900f && tall.regionalWidth > 700f, "$tall")
+        assertTrue((tall.localWidth + tall.regionalWidth) / 1.25f + RadarLayout.INFO_HEIGHT + 2 * gap <= 1736f + 0.5f)
+        // a larger text size keeps more room for the text
+        assertTrue(RadarLayout.plan(1888f, 896f, 1.5f).regionalWidth < RadarLayout.plan(1888f, 896f).regionalWidth)
+        // tiny windows do not produce negative sizes
+        for ((w, h) in listOf(300f to 200f, 200f to 300f, 0f to 0f)) RadarLayout.plan(w, h).let { assertTrue(it.localWidth >= 0f && it.regionalWidth >= 0f, "$w x $h: $it") }
     }
 
     @Test fun weeksOfRefreshesKeepOnlyTheCurrentLoopInMemory() = runBlocking<Unit> {
@@ -100,36 +214,96 @@ class RadarPageTest {
         override suspend fun radar(lat: Double, lon: Double, prev: RadarLoop?): RadarLoop = answer()
     }
 
-    /** Renders the Radar page and returns the colour of a point of the big map (away from labels and the home ring). */
-    private fun render(name: String, loaded: Instant, now: Instant, fail: Boolean): Triple<Int, Int, Int> {
+    private class Rendered(val image: org.jetbrains.skia.Image, val frameMillis: List<Long>) {
+        private val bitmap = Bitmap.makeFromImage(image)
+        fun rgb(x: Int, y: Int): Triple<Int, Int, Int> { val c = bitmap.getColor(x, y); return Triple((c shr 16) and 0xFF, (c shr 8) and 0xFF, c and 0xFF) }
+        fun count(xs: IntRange, ys: IntRange, test: (Triple<Int, Int, Int>) -> Boolean): Int = ys.sumOf { y -> xs.count { x -> test(rgb(x, y)) } }
+    }
+
+    /**
+     * Renders the Radar page without a window (drawn by the processor, like the app with software rendering) and
+     * saves the last frame to build/radar-test. [timedMs] > 0: keeps drawing for that long afterwards and reports
+     * how long each frame took.
+     */
+    private fun render(name: String, loaded: Instant, now: Instant, fail: Boolean = false, width: Int = 1920, height: Int = 1080,
+                       palette: Palette = DarkPalette, animate: Boolean = false, maps: Boolean = false, timedMs: Long = 0): Rendered {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         val frames = (0 until 7).map { frame(loaded.minusSeconds(120 + 600L * (6 - it))) }
-        val api = StillApi { loop(frames) }
+        val api = StillApi { if (maps) loopWithMaps(frames) else loop(frames) }
         var clock = loaded
         val ctl = DashboardController(api, scope, null, DashboardConfig(location = HomeLocation("Tampa", 27.95, -82.46, "America/New_York")), { clock })
         try {
             runBlocking { assertTrue(ctl.refreshRadar()) }
             clock = now
             if (fail) { api.answer = { throw IOException("No network connection (cannot reach ${Radar.HOST})") }; runBlocking { ctl.refreshRadar() } }
-            val ui = DashboardUiState(Tab.RADAR).apply { radarAnimate = false }
-            val scene = ImageComposeScene(1920, 1080, Density(1f)) { DashboardTheme(DarkPalette) { HomeDashboard(ctl, DesktopPlatform(log), ui) } }
-            var t = 0L
+            val ui = DashboardUiState(Tab.RADAR).apply { radarAnimate = animate }
+            val scene = ImageComposeScene(width, height, Density(1f)) { DashboardTheme(palette) { HomeDashboard(ctl, DesktopPlatform(log), ui) } }
+            val began = System.nanoTime()
             val until = System.currentTimeMillis() + 1500
-            do { scene.render(t); t += 50_000_000; Thread.sleep(50) } while (System.currentTimeMillis() < until)
-            val img = scene.render(t)
+            do { scene.render(System.nanoTime() - began); Thread.sleep(50) } while (System.currentTimeMillis() < until)
+            val times = ArrayList<Long>()
+            val timedUntil = System.currentTimeMillis() + timedMs
+            while (System.currentTimeMillis() < timedUntil) {
+                val t0 = System.nanoTime()
+                scene.render(t0 - began)
+                times += (System.nanoTime() - t0) / 1_000_000
+                Thread.sleep(15)
+            }
+            val img = scene.render(System.nanoTime() - began)
             File("build/radar-test").apply { mkdirs() }.resolve("$name.png").writeBytes(img.encodeToData(EncodedImageFormat.PNG)!!.bytes)
-            val c = Bitmap.makeFromImage(img).getColor(300, 700)
             scene.close()
-            return Triple((c shr 16) and 0xFF, (c shr 8) and 0xFF, c and 0xFF)
+            return Rendered(img, times)
         } finally { ctl.stop(); scope.cancel() }
     }
 
     @Test fun oldRadarLosesItsColour() {
         val loaded = Instant.parse("2025-06-01T18:15:00Z")
-        val (r, g, b) = render("current", loaded, loaded.plusSeconds(60), fail = false)
+        // a point of the big map away from the labels, the rings and the home marker
+        val (r, g, b) = render("current", loaded, loaded.plusSeconds(60)).rgb(200, 900)
         assertTrue(g > r + 60 && g > b + 60, "current radar is drawn in colour, was $r,$g,$b")
         // the refresh failed: same pictures, but grey
-        val failed = render("failed", loaded, loaded.plusSeconds(360), fail = true)
+        val failed = render("failed", loaded, loaded.plusSeconds(360), fail = true).rgb(200, 900)
         assertTrue(abs(failed.first - failed.second) < 12 && abs(failed.second - failed.third) < 12, "radar that could not be refreshed is grey, was $failed")
+    }
+
+    /** The page must stay cheap to draw without a graphics card (software rendering: Raspberry Pi, virtual machines). */
+    @Test fun pageIsCheapToDrawWithoutAGraphicsCard() {
+        val loaded = Instant.parse("2025-06-01T18:15:00Z")
+        for ((name, palette) in listOf("dark" to DarkPalette, "light" to LightPalette)) {
+            // playing: 4.5 s covers the pause on the newest picture, the cut back and several cross-fades
+            val times = render("timed-$name", loaded, loaded.plusSeconds(60), palette = palette, animate = true, maps = true, timedMs = 4500).frameMillis.sorted()
+            val median = times[times.size / 2]
+            println("radar frame time, $name, playing: median $median ms, slowest ${times.last()} ms, ${times.size} frames")
+            // was about 3,000 to 4,600 ms with bicubic smoothing and the dark-map colour filter applied on every frame
+            assertTrue(median < FRAME_LIMIT_MS, "$name: a frame of the playing Radar page took $median ms (median of ${times.size})")
+        }
+        // not current (grey, standing still)
+        val stale = render("timed-failed", loaded, loaded.plusSeconds(360), fail = true, maps = true, timedMs = 1500).frameMillis.sorted()
+        println("radar frame time, not current: median ${stale[stale.size / 2]} ms, slowest ${stale.last()} ms, ${stale.size} frames")
+        assertTrue(stale[stale.size / 2] < FRAME_LIMIT_MS, "a frame of the stale Radar page took ${stale[stale.size / 2]} ms")
+    }
+
+    /** Every window shape shows both maps, the whole colour key and the credit line. */
+    @Test fun nothingIsCutOffInOtherWindowShapes() {
+        val loaded = Instant.parse("2025-06-01T18:15:00Z")
+        for ((w, h) in listOf(1920 to 1080, 1366 to 768, 2560 to 1080, 1280 to 1024, 1080 to 1920)) {
+            val page = render("shape-${w}x$h", loaded, loaded.plusSeconds(60), width = w, height = h, maps = true)
+            // the last entry of the colour key ("extreme or hail", magenta) is on the page as a whole swatch of 36 x 20
+            val magenta = page.count(0 until w, 0 until h) { (r, g, b) -> r == 0xD9 && g == 0x57 && b == 0xE8 }
+            assertTrue(magenta >= 36 * 20 * 9 / 10, "$w x $h: colour key cut off ($magenta magenta pixels)")
+            // green "rain" of both maps: the close map and a wider map of a useful size
+            val green = page.count(0 until w, 0 until h) { (r, g, b) -> g > r + 50 && g > b + 50 }
+            assertTrue(green > w * h * 35 / 100, "$w x $h: the maps cover only ${green * 100 / (w * h)} % of the window")
+            // the credit line (light text on the dark page) is inside the window; in the upright layout it follows the text block
+            if (w > h) {
+                val credit = page.count(w / 2 until w - 16, h - 42 until h - 16) { (r, g, b) -> r > 140 && g > 140 && b > 140 }
+                assertTrue(credit > 40, "$w x $h: credit line not at the bottom of the page ($credit light pixels)")
+            }
+        }
+    }
+
+    private companion object {
+        /** Generous: a busy build machine must not fail this, the old page (seconds per frame) must. */
+        const val FRAME_LIMIT_MS = 700L
     }
 }
