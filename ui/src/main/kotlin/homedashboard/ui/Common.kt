@@ -22,6 +22,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -33,12 +34,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import homedashboard.HomeApi
+import homedashboard.RecentMap
 import homedashboard.Units
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.roundToInt
 
@@ -65,6 +68,13 @@ object Fmt {
     fun time(t: Instant?, zone: ZoneId, h24: Boolean = false) = t?.let { pattern(if (h24) "HH:mm" else "h:mm a").withZone(zone).format(it) } ?: "–"
     fun hour(t: Instant, zone: ZoneId, h24: Boolean = false) = pattern(if (h24) "HH" else "h a").withZone(zone).format(t)
     fun dayTime(t: Instant?, zone: ZoneId, h24: Boolean = false) = t?.let { pattern(if (h24) "EEE d MMM HH:mm" else "EEE MMM d, h:mm a").withZone(zone).format(it) } ?: "–"
+
+    /** "2:05 PM" for today, "Mon Jun 2, 2:05 PM" for another day (in [zone]). */
+    fun asOf(t: Instant?, now: Instant, zone: ZoneId, h24: Boolean = false): String = when {
+        t == null -> "–"
+        t.atZone(zone).toLocalDate() == now.atZone(zone).toLocalDate() -> time(t, zone, h24)
+        else -> dayTime(t, zone, h24)
+    }
 
     fun ago(t: Instant?, now: Instant): String {
         if (t == null) return ""
@@ -113,8 +123,27 @@ fun LoadState(loading: Boolean, error: String?, updated: Instant?, now: Instant,
     val p = LocalPalette.current
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (loading) CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
-        if (error != null) Text("⚠ $error", style = MaterialTheme.typography.bodySmall, color = p.watch, maxLines = 2)
+        // after a failed refresh the old data stays on screen: always say how old it is
+        if (error != null) Text("⚠ $error" + if (updated != null) " · showing data from ${Fmt.asOf(updated, now, LocalDisplayZone.current, LocalClock24h.current)} (${Fmt.ago(updated, now)})" else "",
+            style = MaterialTheme.typography.bodySmall, color = p.watch, maxLines = 2)
         else if (updated != null) Text("Updated ${Fmt.ago(updated, now)}", style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+/** Zone and clock style for time labels in shared pieces; set once by [HomeDashboard] (the home location's zone). */
+val LocalDisplayZone = staticCompositionLocalOf<ZoneId> { ZoneId.of("UTC") }
+val LocalClock24h = staticCompositionLocalOf { false }
+
+/** One-line warning strip (old data, file problems). */
+@Composable
+fun WarningStrip(text: String, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, action: (@Composable () -> Unit)? = null) {
+    val p = LocalPalette.current
+    val shape = RoundedCornerShape(10.dp)
+    Row(modifier.fillMaxWidth().background(p.panel, shape).border(2.dp, p.watch, shape)
+        .let { if (onClick != null) it.clickable(onClick = onClick) else it }.padding(horizontal = 14.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Text("⚠ $text", style = MaterialTheme.typography.titleMedium, color = p.watch, maxLines = 2, modifier = Modifier.weight(1f))
+        if (action != null) action()
     }
 }
 
@@ -131,10 +160,18 @@ fun rememberNow(clock: () -> Instant, periodMs: Long = 1000): Instant {
     return now
 }
 
-/** In-memory image cache (NHC graphics change every few hours; [bucket] forces a periodic refetch). */
+/**
+ * In-memory image cache (NHC graphics change every few hours; [bucket] forces a periodic refetch).
+ * Bounded: only the [MAX_IMAGES] most recently used pictures are kept, so graphics of storms that are gone
+ * do not pile up over a season.
+ */
 object RemoteImages {
-    private val cache = ConcurrentHashMap<String, ImageBitmap>()
+    const val MAX_IMAGES = 12
+    private val cache: MutableMap<String, ImageBitmap> = Collections.synchronizedMap(RecentMap(MAX_IMAGES))
     private val failed = ConcurrentHashMap<String, String>()
+
+    /** Failure notes are only useful for the current time bucket. */
+    private fun dropOldFailures(bucket: Long) { failed.keys.removeIf { !it.startsWith("$bucket|") } }
 
     @Composable
     fun load(url: String, api: HomeApi, platform: DashboardPlatform, bucket: Long = System.currentTimeMillis() / 1_800_000): Pair<ImageBitmap?, String?> {
@@ -146,9 +183,11 @@ object RemoteImages {
                     val img = platform.decodeImage(api.bytes(url)) ?: error("not an image")
                     cache.keys.removeIf { it.endsWith("|$url") }
                     cache[key] = img
+                    dropOldFailures(bucket)
                     img to null
                 } catch (e: Exception) {
                     val msg = e.message ?: "failed"
+                    dropOldFailures(bucket)
                     failed[key] = msg
                     null to msg
                 }

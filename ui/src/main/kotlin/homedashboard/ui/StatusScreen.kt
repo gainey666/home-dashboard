@@ -27,15 +27,21 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import homedashboard.AirText
 import homedashboard.Alert
+import homedashboard.AlertSort
 import homedashboard.Astro
 import homedashboard.Compass
 import homedashboard.DashboardController
+import homedashboard.Freshness
 import homedashboard.Insights
 import homedashboard.Tropics
 import homedashboard.WeatherCodes
 import java.time.Instant
 import java.time.ZoneId
 import kotlin.math.roundToInt
+
+/** Data older than this many refresh intervals is treated as "not current". */
+const val ALERTS_STALE_FACTOR = 3
+const val TROPICS_STALE_FACTOR = 2
 
 /** Wall/TV status screen: clock + current + alerts banner + next 12 h + appliances slot. */
 @Composable
@@ -47,12 +53,19 @@ fun StatusScreen(ctl: DashboardController, state: DashboardUiState, now: Instant
     val air by ctl.air.collectAsState()
     val alerts by ctl.alerts.collectAsState()
     val storms by ctl.storms.collectAsState()
+    val alertsOutside by ctl.alertsOutsideCoverage.collectAsState()
     val f = fc.value
     val zone = Insights.displayZone(cfg.location, f)
     val u = cfg.units
 
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        alerts.value?.takeIf { it.isNotEmpty() }?.let { AlertBanner(it) { state.tab = Tab.ALERTS } }
+        // Alerts that could not be refreshed must not look current (or look like "none"): say since when.
+        val alertsSuspect = !alertsOutside && Freshness.suspect(alerts, now, cfg.refresh.alertsMinutes, ALERTS_STALE_FACTOR)
+        if (alertsSuspect) WarningStrip(
+            (if (alerts.updated != null) "Alerts not updated since ${Fmt.asOf(alerts.updated, now, zone, cfg.clock24h)} (${Fmt.ago(alerts.updated, now)})"
+            else "Alerts could not be loaded") + " - check weather.gov", onClick = { state.tab = Tab.ALERTS })
+        val shownAlerts = alerts.value?.let { if (alertsSuspect) AlertSort.stillActive(it, now) else it }
+        shownAlerts?.takeIf { it.isNotEmpty() }?.let { AlertBanner(it) { state.tab = Tab.ALERTS } }
 
         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             // ---- clock column
@@ -147,10 +160,13 @@ fun StatusScreen(ctl: DashboardController, state: DashboardUiState, now: Instant
                 }
             }
             Card(Modifier.weight(1f).fillMaxHeight(), pad = 14.dp, onClick = { state.tab = Tab.TROPICS }) {
-                SectionTitle("Tropics")
                 val list = storms.value
+                // old storm data is marked with its age and never shown in the "all clear" colour
+                val stormsSuspect = list != null && Freshness.suspect(storms, now, cfg.refresh.tropicsMinutes, TROPICS_STALE_FACTOR)
+                SectionTitle("Tropics" + if (stormsSuspect) " · as of ${Fmt.asOf(storms.updated, now, zone, cfg.clock24h)} (${Fmt.ago(storms.updated, now)}), could not refresh" else "")
                 when {
                     list == null -> Text(storms.error ?: "Loading NHC…", style = MaterialTheme.typography.bodyMedium, color = p.faint)
+                    list.isEmpty() && stormsSuspect -> Text("No tropical cyclones when last checked - see nhc.noaa.gov", style = MaterialTheme.typography.titleMedium, color = p.watch)
                     list.isEmpty() -> Text("No active tropical cyclones (NHC)", style = MaterialTheme.typography.titleMedium, color = p.good)
                     else -> {
                         val l = cfg.location

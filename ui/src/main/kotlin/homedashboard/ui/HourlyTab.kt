@@ -50,16 +50,17 @@ fun HourlyTab(ctl: DashboardController, now: Instant) {
     val cfg by ctl.config.collectAsState()
     val fc by ctl.forecast.collectAsState()
     val f = fc.value
+    // the source decides how many hours there really are (the weather service has about 156)
+    val hrs = f?.let { Insights.hourlyWindow(it.hours, now, cfg.hourlyHours.coerceIn(72, 240)) }.orEmpty()
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-            Text("Next ${cfg.hourlyHours} hours", style = MaterialTheme.typography.headlineMedium)
+            Text(if (hrs.isEmpty()) "Hourly forecast" else "Next ${hrs.size} hours", style = MaterialTheme.typography.headlineMedium)
             Legend("Temp", p.temp); Legend("Feels like", p.feels); Legend("Precip chance", p.rain.copy(alpha = 0.45f))
             Legend("Precip amount", p.rain); Legend("Wind", p.wind); Legend("Gusts", p.gust)
             Box(Modifier.weight(1f))
             LoadState(fc.loading, fc.error, fc.updated, now)
         }
         if (f == null) { Text("No forecast yet", color = p.dim); return@Column }
-        val hrs = Insights.hourlyWindow(f.hours, now, cfg.hourlyHours.coerceIn(72, 240))
         val zone = Insights.displayZone(cfg.location, f)
         Text("Source: ${f.source}" + if (f.source == "NWS") " (no feels-like, gusts or amounts in the NWS hourly product)" else "",
             style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 4.dp))

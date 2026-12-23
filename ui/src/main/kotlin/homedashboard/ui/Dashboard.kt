@@ -22,6 +22,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -39,10 +40,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import homedashboard.DashboardController
+import homedashboard.Insights
 import homedashboard.Place
 
 enum class Tab(val label: String) {
-    HOME("Home"), HOURLY("Hourly"), DAILY("10-day"), TROPICS("Tropics"), ALERTS("Alerts"), NEWS("News"), PREP("Prep list"), SETTINGS("Settings")
+    HOME("Home"), HOURLY("Hourly"), DAILY("Daily"), TROPICS("Tropics"), ALERTS("Alerts"), NEWS("News"), PREP("Prep list"), SETTINGS("Settings")
 }
 
 /** UI-only state the host may drive (e.g. start on a tab, or screenshot automation). */
@@ -67,7 +69,10 @@ fun HomeDashboard(
     val p = LocalPalette.current
     val cfg by ctl.config.collectAsState()
     val alerts by ctl.alerts.collectAsState()
+    val fc by ctl.forecast.collectAsState()
+    val status by ctl.status.collectAsState()
     val now = rememberNow(ctl::now)
+    CompositionLocalProvider(LocalDisplayZone provides Insights.displayZone(cfg.location, fc.value), LocalClock24h provides cfg.clock24h) {
     Column(Modifier.fillMaxSize().background(p.bg)) {
         // ---- tab bar
         Row(Modifier.fillMaxWidth().background(p.panel).padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -94,6 +99,10 @@ fun HomeDashboard(
                 ctl.updateConfig(cfg.copy(kiosk = k)); platform.onKioskChanged(k)
             }) { Text(if (cfg.kiosk) "⤡ Exit kiosk" else "⤢ Kiosk") }
         }
+        // ---- file problems (unreadable config.json / prep.json, failed save): say so instead of silently using defaults
+        if (status.isNotBlank()) WarningStrip(status.replace("\n", " · "), Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp)) {
+            TextButton(onClick = { ctl.dismissStatus() }) { Text("Dismiss") }
+        }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             val needsLocation = !cfg.location.isSet && state.tab in setOf(Tab.HOME, Tab.HOURLY, Tab.DAILY, Tab.ALERTS)
             if (needsLocation) FirstRunPrompt(ctl)
@@ -109,6 +118,7 @@ fun HomeDashboard(
             }
         }
     }
+    }
 }
 
 /** First run: location is empty on purpose - the owner picks it; nothing is guessed. */
@@ -120,7 +130,8 @@ fun FirstRunPrompt(ctl: DashboardController) {
             Text("Set your home location", style = MaterialTheme.typography.headlineMedium)
             Spacer(Modifier.height(8.dp))
             Text("Search a city or US ZIP code. Only the coordinates you pick are sent to the forecast services " +
-                "(Open-Meteo, National Weather Service). No account, no API key, no tracking.", style = MaterialTheme.typography.bodyMedium, color = p.dim)
+                "(Open-Meteo, National Weather Service). No account, no API key, no tracking.\n" +
+                "The forecast works worldwide. Weather alerts and the tropics page are only available for US locations.", style = MaterialTheme.typography.bodyMedium, color = p.dim)
             Spacer(Modifier.height(16.dp))
             LocationSearch(ctl)
         }

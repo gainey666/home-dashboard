@@ -135,8 +135,9 @@ fun SettingsTab(ctl: DashboardController, platform: DashboardPlatform) {
                 style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(8.dp))
             LocationSearch(ctl)
-            var lat by remember { mutableStateOf(cfg.location.lat?.toString() ?: "") }
-            var lon by remember { mutableStateOf(cfg.location.lon?.toString() ?: "") }
+            // keyed on the location: after picking a place through the search the fields show that place's coordinates
+            var lat by remember(cfg.location) { mutableStateOf(cfg.location.lat?.toString() ?: "") }
+            var lon by remember(cfg.location) { mutableStateOf(cfg.location.lon?.toString() ?: "") }
             Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(lat, { lat = it }, label = { Text("Latitude") }, singleLine = true, modifier = Modifier.width(170.dp))
                 OutlinedTextField(lon, { lon = it }, label = { Text("Longitude") }, singleLine = true, modifier = Modifier.width(170.dp))

@@ -40,6 +40,7 @@ import homedashboard.AlertLevel
 import homedashboard.Compass
 import homedashboard.DashboardController
 import homedashboard.Feeds
+import homedashboard.Freshness
 import homedashboard.Hazard
 import homedashboard.Insights
 import homedashboard.OpenMeteo
@@ -49,7 +50,7 @@ import java.time.Instant
 import java.time.LocalDate
 import kotlin.math.roundToInt
 
-// ======================= 10-day =======================
+// ======================= Daily =======================
 
 @Composable
 fun DailyTab(ctl: DashboardController, now: Instant) {
@@ -61,13 +62,14 @@ fun DailyTab(ctl: DashboardController, now: Instant) {
     val zone = Insights.displayZone(cfg.location, f)
     var open by remember { mutableStateOf<LocalDate?>(null) }
     Column(Modifier.fillMaxSize().padding(16.dp)) {
+        // the source decides how many days there really are (the weather service gives 7)
+        val days = f?.let { Insights.dailyWindow(it.days, now, it.zone, cfg.dailyDays) }.orEmpty()
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("${cfg.dailyDays}-day forecast", style = MaterialTheme.typography.headlineMedium)
+            Text(if (days.isEmpty()) "Daily forecast" else "${days.size}-day forecast", style = MaterialTheme.typography.headlineMedium)
             Spacer(Modifier.weight(1f))
             LoadState(fc.loading, fc.error, fc.updated, now)
         }
         if (f == null) return@Column
-        val days = Insights.dailyWindow(f.days, now, f.zone, cfg.dailyDays)
         val lo = days.mapNotNull { it.lo }.minOrNull() ?: 0.0
         val hi = days.mapNotNull { it.hi }.maxOrNull() ?: 1.0
         val u = f.units
@@ -147,9 +149,16 @@ fun TropicsTab(ctl: DashboardController, platform: DashboardPlatform, now: Insta
             }
         }
         val list = storms.value
+        // data that could not be refreshed: show its age, no "all clear" colour, no computed next-advisory time
+        val stormsSuspect = list != null && Freshness.suspect(storms, now, cfg.refresh.tropicsMinutes, TROPICS_STALE_FACTOR)
+        val stormsAsOf = "${Fmt.asOf(storms.updated, now, zone, cfg.clock24h)} (${Fmt.ago(storms.updated, now)})"
+        if (stormsSuspect && !list.isNullOrEmpty()) item {
+            WarningStrip("Storm data is from $stormsAsOf and could not be refreshed - check nhc.noaa.gov") { }
+        }
         if (list != null && list.isEmpty()) item {
             Card(Modifier.fillMaxWidth()) {
-                Text("No active tropical cyclones", style = MaterialTheme.typography.headlineMedium, color = p.good)
+                if (stormsSuspect) Text("No tropical cyclones as of $stormsAsOf - could not refresh", style = MaterialTheme.typography.headlineMedium, color = p.watch)
+                else Text("No active tropical cyclones", style = MaterialTheme.typography.headlineMedium, color = p.good)
                 val m = now.atZone(zone).monthValue
                 Text(if (m in 6..11) "Atlantic hurricane season: June 1 – November 30. Check the outlook below for areas to watch."
                     else "Outside the Atlantic hurricane season (June 1 – November 30). NHC issues outlooks again from May 15.",
@@ -178,7 +187,7 @@ fun TropicsTab(ctl: DashboardController, platform: DashboardPlatform, now: Insta
                         Spacer(Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(26.dp)) {
                             LabelValue("Advisory ${s.advisoryNum}", Fmt.dayTime(s.advisoryIssued, zone, cfg.clock24h))
-                            LabelValue("Next advisory (sched.)", Fmt.dayTime(Tropics.nextAdvisory(s, now), zone, cfg.clock24h))
+                            if (!stormsSuspect) LabelValue("Next advisory (sched.)", Fmt.dayTime(Tropics.nextAdvisory(s, now), zone, cfg.clock24h))
                         }
                         Text("Position %.1f°, %.1f°".format(s.lat ?: 0.0, s.lon ?: 0.0) + (if (s.hasWatchesWarnings) " · coastal watches/warnings in effect" else "") +
                             (if (s.hasSurgeProducts) " · storm surge products issued" else ""), style = MaterialTheme.typography.bodyMedium,
@@ -234,6 +243,7 @@ fun AlertsTab(ctl: DashboardController, platform: DashboardPlatform, state: Dash
     val p = LocalPalette.current
     val cfg by ctl.config.collectAsState()
     val alerts by ctl.alerts.collectAsState()
+    val outside by ctl.alertsOutsideCoverage.collectAsState()
     val fc by ctl.forecast.collectAsState()
     val zone = Insights.displayZone(cfg.location, fc.value)
     LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -250,8 +260,21 @@ fun AlertsTab(ctl: DashboardController, platform: DashboardPlatform, state: Dash
                 if (cfg.notifyWarnings) "." else " (turned off in Settings).", style = MaterialTheme.typography.bodySmall)
         }
         val list = alerts.value
-        if (list != null && list.isEmpty()) item {
-            Card(Modifier.fillMaxWidth()) { Text("No active alerts", style = MaterialTheme.typography.headlineMedium, color = p.good) }
+        if (outside) item {
+            Card(Modifier.fillMaxWidth()) {
+                Text("Weather alerts are only available for US locations", style = MaterialTheme.typography.headlineMedium, color = p.dim)
+                Text("The US National Weather Service has no alerts for this place. Use your own country's weather service for warnings.",
+                    style = MaterialTheme.typography.bodyLarge, color = p.dim)
+            }
+        }
+        if (!outside && list != null && list.isEmpty()) item {
+            // green "none" only when the list is current; an old empty list proves nothing
+            val suspect = Freshness.suspect(alerts, now, cfg.refresh.alertsMinutes, ALERTS_STALE_FACTOR)
+            Card(Modifier.fillMaxWidth()) {
+                if (suspect) Text("No alerts as of ${Fmt.asOf(alerts.updated, now, zone, cfg.clock24h)} (${Fmt.ago(alerts.updated, now)}) - could not refresh. Check weather.gov.",
+                    style = MaterialTheme.typography.headlineMedium, color = p.watch)
+                else Text("No active alerts", style = MaterialTheme.typography.headlineMedium, color = p.good)
+            }
         }
         items(list.orEmpty(), key = { it.id }) { a ->
             val c = p.levelColor(a.level)

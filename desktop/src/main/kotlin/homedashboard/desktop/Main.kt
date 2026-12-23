@@ -101,10 +101,11 @@ fun main(args: Array<String>) {
         }
         val ui = remember { DashboardUiState(opt.tab ?: Tab.HOME) }
         var sysDark by remember { mutableStateOf(SystemTheme.isDark() ?: true) }
-        LaunchedEffect(Unit) {
-            while (true) {
-                delay(if (IS_WINDOWS) 3000 else 15000)
+        // Follow the OS theme only when asked to: with a fixed theme nothing is polled (on Linux each check starts a process).
+        LaunchedEffect(config.theme) {
+            if (config.theme != "dark" && config.theme != "light") while (true) {
                 withContext(Dispatchers.IO) { SystemTheme.isDark() }?.let { if (it != sysDark) sysDark = it }
+                delay(if (IS_WINDOWS) 3000 else 60_000)
             }
         }
         val dark = when (config.theme) { "dark" -> true; "light" -> false; else -> sysDark }
