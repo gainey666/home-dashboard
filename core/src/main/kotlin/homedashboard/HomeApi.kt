@@ -109,7 +109,7 @@ open class HomeApi(private val http: HttpClient, private val userAgent: String =
     open suspend fun radar(lat: Double, lon: Double, prev: RadarLoop? = null): RadarLoop {
         val m = Radar.mosaicFor(lat, lon) ?: throw IOException(Radar.OUTSIDE_COVERAGE)
         val (cLat, cLon) = Radar.centre(lat, lon)
-        val want = Radar.pickFrames(Radar.parseTimes(text(Radar.capabilitiesUrl(m))))
+        val want = Radar.pickFrames(Radar.parseTimes(twice { text(Radar.capabilitiesUrl(m)) }))
         if (want.isEmpty()) throw Radar.noTimes()
         val keep = prev?.takeIf { it.isFor(m, cLat, cLon) }
         val have = keep?.frames.orEmpty().associateBy { it.time }
@@ -132,9 +132,18 @@ open class HomeApi(private val http: HttpClient, private val userAgent: String =
             keep?.baseLocal ?: backgroundMap(local), keep?.baseRegional ?: backgroundMap(regional))
     }
 
+    /** One more try after a network failure: a refresh is many requests, and a single dropped connection should not sink it. */
+    private suspend fun <T> twice(call: suspend () -> T): T = try {
+        call()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: IOException) {
+        call()
+    }
+
     private suspend fun radarPicture(m: Radar.Mosaic, view: RadarView, box: Radar.Box, time: java.time.Instant): ByteArray {
         for (format in Radar.FRAME_FORMATS) {
-            val b = bytes(Radar.frameUrl(m, view, box, time, format))
+            val b = twice { bytes(Radar.frameUrl(m, view, box, time, format)) }
             if (Radar.isFrame(b, view)) return b
         }
         throw Radar.noPicture()
