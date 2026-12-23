@@ -118,6 +118,9 @@ class Notifier(private val log: FileLog, iconImage: java.awt.Image?) {
 
 class DesktopPlatform(private val log: FileLog, var kioskHook: (Boolean) -> Unit = {}) : DashboardPlatform {
     override fun openUrl(url: String) {
+        // Links come from feeds and from the storm data of the hurricane center. Only web addresses are handed to
+        // the system: a file: or other link from a tampered answer could start a program.
+        if (!homedashboard.Feeds.isSafeLink(url)) { log.log("not opened (not an http/https link): ${url.take(120)}"); return }
         try {
             if (java.awt.Desktop.isDesktopSupported() && java.awt.Desktop.getDesktop().isSupported(java.awt.Desktop.Action.BROWSE))
                 java.awt.Desktop.getDesktop().browse(java.net.URI(url))
