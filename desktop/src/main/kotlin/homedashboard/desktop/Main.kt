@@ -168,9 +168,11 @@ fun takeShots(ctl: DashboardController, platform: DesktopPlatform, dir: File, lo
         }
         var t = 0L
         val until = System.currentTimeMillis() + waitMs
-        do { scene.render(t); t += 50_000_000; Thread.sleep(100) } while (System.currentTimeMillis() < until)
+        // every frame is a copy of the whole page outside the Java heap (8 MB): given back at once, not at some later garbage collection
+        do { scene.render(t).close(); t += 50_000_000; Thread.sleep(100) } while (System.currentTimeMillis() < until)
         val img = scene.render(t)
         File(dir, name).writeBytes(img.encodeToData(EncodedImageFormat.PNG)!!.bytes)
+        img.close()
         scene.close()
         log.log("shots: wrote $name")
     }
