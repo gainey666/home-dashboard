@@ -21,3 +21,28 @@ hs_err_pid*
 # OS
 Thumbs.db
 .DS_Store
+
+# Working notes and scratch files stay out of the repository.
+# Top level only, and only these exact shapes: nothing under docs/ or src/ is ever caught.
+/HANDOFF*.md
+/RESUME.md
+/RESUME_*.md
+/STATUS.md
+/STATUS_*.md
+/SESSION.md
+/SESSION_*.md
+/PLAN.md
+/PLAN_*.md
+/NOTES.md
+/NOTES_*.md
+/BRIEF.md
+/BRIEF_*.md
+/TODO_AGENT*
+/REVIEW_*.md
+/*_REPORT.md
+/*_REPORT_*.md
+/*_20[0-9][0-9]-[0-1][0-9]-[0-3][0-9].md
+!/CHANGELOG*.md
+/inbox/
+/outbox/
+/.claude/settings.local.json
