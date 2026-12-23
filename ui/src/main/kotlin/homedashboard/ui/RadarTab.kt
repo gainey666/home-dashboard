@@ -212,8 +212,8 @@ object RadarLayout {
         BESIDE,
         /**
          * Close map with the time and the loop marks under it; wider map with the colour key under it. For windows
-         * that are nearly square (1280x1024, 1600x1200), where the close map cannot have the full height and the room
-         * under it would stay empty.
+         * that are less wide than 16:9 (1280x1024, 1600x1200, 1920x1200), where the close map cannot have the full
+         * height and the room under it would stay empty.
          */
         BESIDE_SPLIT,
         /** Close map, wider map, text: three in a row (very wide windows). */
@@ -236,6 +236,8 @@ object RadarLayout {
     const val TEXT_GAP = 16f
     /** Share of the width the close map may take when its text sits under it (the wider map keeps a useful size). */
     private const val SPLIT_SHARE = 0.68f
+    /** The close map may get this much smaller to make room for its text under it (1920x1200: it stays 99.7 % as wide). */
+    private const val SPLIT_KEEPS = 0.95f
     private const val A = Radar.ASPECT.toFloat()
     private const val LOCAL_SHARE = 0.56f
 
@@ -248,10 +250,11 @@ object RadarLayout {
             return Plan(Kind.STACKED, min(width, maps * LOCAL_SHARE * A), min(width, maps * (1 - LOCAL_SHARE) * A))
         }
         val local = min(height * A, width * 0.62f)
-        // room left under the close map: enough for its half of the text, so put it there and let the map grow into the rest
-        val timeH = TIME_HEIGHT * k
-        if (height - local / A >= timeH + TEXT_GAP) {
-            val grown = min((height - timeH - TEXT_GAP) * A, width * SPLIT_SHARE)
+        // the width limits the close map, so there is room under it: put its half of the text there if the map keeps
+        // (nearly) its size, and let it grow into what the text does not need
+        val aboveTime = (height - TIME_HEIGHT * k - TEXT_GAP) * A
+        if (local < height * A && aboveTime >= local * SPLIT_KEEPS) {
+            val grown = min(aboveTime, width * SPLIT_SHARE)
             val beside = min((width - grown - GAP).coerceAtLeast(0f), (height - KEY_HEIGHT * k - TEXT_GAP).coerceAtLeast(0f) * A)
             return Plan(Kind.BESIDE_SPLIT, grown, beside)
         }

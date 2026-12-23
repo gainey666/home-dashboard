@@ -163,9 +163,9 @@ class RadarPageTest {
         assertEquals(RadarLayout.Kind.ACROSS, wide.kind)
         assertTrue(wide.regionalWidth > 900f, "wider map is ${wide.regionalWidth} wide")
         assertTrue(wide.localWidth + gap + wide.regionalWidth + gap + RadarLayout.INFO_WIDTH <= 2528f + 0.5f)
-        // 1280x1024 and 1600x1200: the close map cannot have the full height. Its time and loop marks go under it,
-        // so no empty band is left there, and the wider map keeps the colour key under it.
-        for ((w, h) in listOf(1248f to 840f, 1568f to 1016f)) {
+        // 1280x1024, 1600x1200, 1920x1200, 1680x1050: the close map cannot have the full height. Its time and loop
+        // marks go under it, so no empty band is left there, and the wider map keeps the colour key under it.
+        for ((w, h) in listOf(1248f to 840f, 1568f to 1016f, 1888f to 1050f, 1648f to 900f)) {
             val square = RadarLayout.plan(w, h)
             assertEquals(RadarLayout.Kind.BESIDE_SPLIT, square.kind, "$w x $h")
             val used = square.localWidth / 1.25f + RadarLayout.TEXT_GAP + RadarLayout.TIME_HEIGHT
@@ -174,6 +174,9 @@ class RadarPageTest {
             assertTrue(square.localWidth + gap + square.regionalWidth <= w + 0.5f)
             assertTrue(square.regionalWidth / 1.25f + RadarLayout.TEXT_GAP + RadarLayout.KEY_HEIGHT <= h + 0.5f)
         }
+        // the close map gives up at most 5 % of its width for that; 1280x800 would lose more and keeps the text beside it
+        assertTrue(RadarLayout.plan(1888f, 1050f).localWidth >= 1888f * 0.62f * 0.95f && RadarLayout.plan(1648f, 900f).localWidth >= 1648f * 0.62f * 0.95f)
+        assertEquals(RadarLayout.Kind.BESIDE, RadarLayout.plan(1248f, 650f).kind)
         // a larger text size keeps more room under the close map
         assertTrue(RadarLayout.plan(1248f, 840f, 1.5f).let { it.kind == RadarLayout.Kind.BESIDE_SPLIT && it.localWidth / 1.25f + 16f + 150f <= 840.5f })
         // 1080x1920 upright: stacked, both maps large, the text keeps its height
@@ -296,7 +299,7 @@ class RadarPageTest {
     /** Every window shape shows both maps, the whole colour key and the credit line. */
     @Test fun nothingIsCutOffInOtherWindowShapes() {
         val loaded = Instant.parse("2025-06-01T18:15:00Z")
-        for ((w, h) in listOf(1920 to 1080, 1366 to 768, 2560 to 1080, 1280 to 1024, 1080 to 1920)) {
+        for ((w, h) in listOf(1920 to 1080, 1366 to 768, 2560 to 1080, 1280 to 1024, 1920 to 1200, 1080 to 1920)) {
             val page = render("shape-${w}x$h", loaded, loaded.plusSeconds(60), width = w, height = h, maps = true)
             // the last entry of the colour key ("extreme or hail", magenta) is on the page as a whole swatch of 36 x 20
             val magenta = page.count(0 until w, 0 until h) { (r, g, b) -> r == 0xD9 && g == 0x57 && b == 0xE8 }
@@ -305,12 +308,12 @@ class RadarPageTest {
             val green = page.count(0 until w, 0 until h) { (r, g, b) -> g > r + 50 && g > b + 50 }
             assertTrue(green > w * h * 35 / 100, "$w x $h: the maps cover only ${green * 100 / (w * h)} % of the window")
             // the credit line (light text on the dark page) is inside the window; in the upright layout it follows the text block
-            if (w == 1280) {
+            if (h == 1024 || h == 1200) {
                 // nothing but page background in the lower left corner would be the empty band under the close map
                 val bg = page.rgb(w - 3, h - 3)
                 fun used(y: Int) = (20 until 600).any { x -> page.rgb(x, y).let { (r, g, b) -> abs(r - bg.first) > 24 || abs(g - bg.second) > 24 || abs(b - bg.third) > 24 } }
                 val lowest = (h - 1 downTo 0).first { used(it) }
-                // was about 255 px before the time moved under the map
+                // was about 255 px (1280x1024) and 114 px (1920x1200) before the time moved under the map
                 assertTrue(lowest >= h - 16 - 100, "$w x $h: ${h - 16 - lowest} px of empty page under the close map")
             }
             if (w > h) {
