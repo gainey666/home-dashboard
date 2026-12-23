@@ -155,7 +155,7 @@ They are stored only in the config file on your computer.
 ## Set your news feeds
 
 **Settings → News feeds**: add, remove or switch off any RSS or Atom feed by URL. The defaults are NPR News,
-BBC World, the National Hurricane Center and the Storm Prediction Center. Tracking parameters are stripped
+BBC News, the National Hurricane Center and the Storm Prediction Center. Tracking parameters are stripped
 from article links.
 
 ## Config files
@@ -244,16 +244,16 @@ links go to the service's own page. Checked in December 2026.
   * NPR allows its feeds on a personal site or in a personal application, for noncommercial use: unchanged, with
     "NPR" named next to them and links that lead straight to the story. See "Content Feeds" and "Use of Content"
     in [NPR's terms of use](https://www.npr.org/about-npr/179876898/terms-of-use).
-  * The BBC allows its News feed for personal use if it is not changed and is credited as "BBC News" with a
-    link nearby; business use needs the BBC's permission. See section 15 of the
+  * The BBC lets you add its News feed to your own website or social media account, if it is not changed and is
+    credited to "BBC News" with a link in a prominent place nearby. Its terms do not mention apps, and business
+    use needs the BBC's permission. See section 15 of the
     [BBC terms](https://www.bbc.co.uk/usingthebbc/terms-of-use/#15metadataandrssfeeds).
   * The National Hurricane Center and Storm Prediction Center feeds are NWS material (see above).
 
-  What the app does with them: every headline stands with the name of its feed and opens the publisher's page when
-  you click it. Headlines and summaries are shown as plain text, long ones are cut, and tracking parameters are
-  removed from the links; read strictly, "unchanged" may not allow even that. The default name of the BBC feed is
-  "BBC World", not the "BBC News" the BBC asks for. Anything beyond personal use is between you and the publisher:
-  check their terms, or replace the feeds in Settings.
+  What the app does with them: every headline stands with the name of its feed ("NPR News", "BBC News") and opens
+  the publisher's page when you click it. Headlines and summaries are shown as plain text, long ones are cut, and
+  tracking parameters are removed from the links; read strictly, "unchanged" may not allow even that. Whether your
+  use is allowed is between you and the publisher: check their terms, or replace the feeds in Settings.
 * Built with Kotlin, Compose Multiplatform, Ktor, OkHttp, kotlinx.serialization and JNA. Full list and
   licences: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 * The Gradle wrapper files (`gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.jar`) come from the

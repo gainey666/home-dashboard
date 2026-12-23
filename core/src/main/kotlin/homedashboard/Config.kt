@@ -78,7 +78,7 @@ data class Feed(val name: String, val url: String, val enabled: Boolean = true)
 /** Default news feeds: official publisher feeds only. Add, remove or disable feeds in Settings. */
 val DEFAULT_FEEDS = listOf(
     Feed("NPR News", "https://feeds.npr.org/1001/rss.xml"),
-    Feed("BBC World", "https://feeds.bbci.co.uk/news/world/rss.xml"),
+    Feed("BBC News", "https://feeds.bbci.co.uk/news/world/rss.xml"),   // the name that the BBC's terms ask for
     Feed("NHC Atlantic", "https://www.nhc.noaa.gov/index-at.xml"),
     Feed("SPC Severe Weather", "https://www.spc.noaa.gov/products/spcrss.xml"),
 )

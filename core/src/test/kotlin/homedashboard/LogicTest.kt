@@ -175,6 +175,12 @@ class LogicTest {
         assertTrue(c.hourlyHours >= 72)
     }
 
+    /** The name of a feed is the credit next to its headlines: the BBC's terms ask for "BBC News", NPR's for "NPR". */
+    @Test fun defaultFeedsHaveTheNamesTheirPublishersAskFor() {
+        assertEquals("BBC News", DEFAULT_FEEDS.single { "bbc" in it.url }.name)
+        assertTrue("NPR" in DEFAULT_FEEDS.single { "npr.org" in it.url }.name)
+    }
+
     @Test fun urgentEventsWithoutAUsualEndingAreWarnings() {
         assertEquals(AlertLevel.WARNING, AlertLevel.of("Evacuation Immediate"))
         assertEquals(AlertLevel.WARNING, AlertLevel.of("Extreme Fire Danger", "Extreme", "Immediate"))

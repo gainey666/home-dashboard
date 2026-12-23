@@ -93,8 +93,10 @@ its files on your computer.
 * Alerts, US forecasts, radar and storm data: NOAA / US National Weather Service / National Hurricane Center.
   Base map: U.S. Geological Survey, National Geospatial Program. This project is not affiliated with or
   endorsed by any of them.
-* The default news feeds belong to NPR, the BBC and the National Weather Service; NPR and the BBC allow them for
-  personal use.
+* The default news feeds belong to NPR, the BBC and the National Weather Service. NPR allows its feeds in a
+  personal, noncommercial application. The BBC allows its News feed on your own website or social media account
+  and does not mention apps. Both set conditions: see the README, and replace the feeds in Settings if your use
+  does not fit.
 * A package you build bundles third-party libraries, and the Windows package a Java runtime: see
   `THIRD_PARTY_NOTICES.md`.
 
