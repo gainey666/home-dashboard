@@ -132,7 +132,11 @@ Install from a package:
 
 * Windows: `powershell -ExecutionPolicy Bypass -File install_windows.ps1 -Install` from the unpacked folder.
   It adds Start Menu and Desktop shortcuts.
-* Ubuntu / Raspberry Pi OS: `tar xzf HomeDashboard-portable-1.0.0.tar.gz && cd HomeDashboard && ./install_linux.sh`.
+* Ubuntu, Debian, Raspberry Pi OS: `tar xzf HomeDashboard-portable-1.0.0.tar.gz && cd HomeDashboard && ./install_linux.sh`.
+  The script uses `sudo apt-get` to install a Java runtime with desktop support (21, 17 or the system's default,
+  the first one that is offered; none if Java 17 or newer is there) and a few libraries, then adds a menu entry.
+  **Untested so far:** nobody has let it install anything yet. Only its decisions were checked, with a stand-in
+  for `sudo` that does nothing, among others on a Raspberry Pi with Ubuntu 24.04.
 
 Keys: F11 full screen on/off, Esc leave full screen, F5 refresh everything, Ctrl+1 to Ctrl+9 switch tabs
 (in the order of the tab bar).

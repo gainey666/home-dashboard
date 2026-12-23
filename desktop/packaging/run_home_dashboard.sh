@@ -1,6 +1,7 @@
 #!/bin/sh
 # Home Dashboard on Linux (Ubuntu x86_64, Raspberry Pi / aarch64). Needs a Java 17+ runtime WITH desktop support
-# (`sudo apt install openjdk-17-jre`, not -headless). ./install_linux.sh does that and adds the menu launcher.
+# (`sudo apt install openjdk-21-jre`, not -headless; Debian 12 has openjdk-17-jre instead). ./install_linux.sh does
+# that and adds the menu launcher.
 #
 #   ./run_home_dashboard.sh                      normal window
 #   ./run_home_dashboard.sh --install-launcher   adds Home Dashboard to the application menu
@@ -32,7 +33,7 @@ case "$1" in
 esac
 
 if ! command -v "$JAVA" >/dev/null 2>&1; then
-    echo "Home Dashboard needs Java 17 or newer:  sudo apt install openjdk-17-jre" >&2
+    echo "Home Dashboard needs Java 17 or newer:  sudo apt install openjdk-21-jre   (Debian 12: openjdk-17-jre)" >&2
     exit 1
 fi
 OPTS=""
