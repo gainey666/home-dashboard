@@ -66,7 +66,8 @@ the newest one, which stays on screen a little longer before the loop cuts back 
 newest picture and its age are written next to the maps, in the time zone of your location. The page arranges
 itself for the window: maps side by side on a wide screen, one above the other on an upright one. In squarer
 windows (1920x1200 or 1280x1024, for example) the time and the loop marks sit under the close map and the colour
-key under the wider one.
+key under the wider one. A small window with large text (1024x600 at 140 %, for example) has no room for all of it:
+there the page shortens the note and leaves out the wider map.
 
 * **Source**: the MRMS base-reflectivity mosaic of NOAA / the US National Weather Service, fetched as map
   pictures (WMS) from `opengeo.ncep.noaa.gov`. The background map is USGS Topo from The National Map

@@ -186,6 +186,14 @@ class RadarPageTest {
         assertTrue((tall.localWidth + tall.regionalWidth) / 1.25f + RadarLayout.INFO_HEIGHT + 2 * gap <= 1736f + 0.5f)
         // a larger text size keeps more room for the text
         assertTrue(RadarLayout.plan(1888f, 896f, 1.5f).regionalWidth < RadarLayout.plan(1888f, 896f).regionalWidth)
+        // a small upright window with large text: the close map keeps a useful size, there is no wider map
+        RadarLayout.plan(568f, 750f, 1.6f).let { assertTrue(it.kind == RadarLayout.Kind.STACKED && it.localWidth > 350f && it.regionalWidth == 0f, "$it") }
+        // whatever the window and the text size: nothing wider than the page, and no third column for a map of a few pixels
+        for (scale in listOf(0.8f, 1f, 1.4f, 1.6f)) for (w in 300..2600 step 20) for (h in 100..1500 step 20) RadarLayout.plan(w.toFloat(), h.toFloat(), scale).let {
+            assertTrue(it.localWidth in 0f..w + 0.5f && it.localWidth / 1.25f <= h + 0.5f, "$w x $h at $scale: $it")
+            if (it.kind == RadarLayout.Kind.ACROSS) assertTrue(it.regionalWidth / 1.25f >= RadarLayout.LEAST_MAP_HEIGHT * scale - 0.5f, "$w x $h at $scale: $it")
+            if (it.kind != RadarLayout.Kind.STACKED) assertTrue(it.localWidth + gap + it.regionalWidth <= w + 0.5f, "$w x $h at $scale: $it")
+        }
         // tiny windows do not produce negative sizes
         for ((w, h) in listOf(300f to 200f, 200f to 300f, 0f to 0f)) RadarLayout.plan(w, h).let { assertTrue(it.localWidth >= 0f && it.regionalWidth >= 0f, "$w x $h: $it") }
     }
@@ -231,6 +239,14 @@ class RadarPageTest {
         private val bitmap = Bitmap.makeFromImage(image)
         fun rgb(x: Int, y: Int): Triple<Int, Int, Int> { val c = bitmap.getColor(x, y); return Triple((c shr 16) and 0xFF, (c shr 8) and 0xFF, c and 0xFF) }
         fun count(xs: IntRange, ys: IntRange, test: (Triple<Int, Int, Int>) -> Boolean): Int = ys.sumOf { y -> xs.count { x -> test(rgb(x, y)) } }
+
+        /** The colour of the made-up radar pictures as drawn on the close map: the most frequent colour there that is not page background. */
+        private val radarColour: Triple<Int, Int, Int> by lazy {
+            (0 until image.height).flatMap { y -> (20 until image.width * 2 / 5).map { x -> rgb(x, y) } }
+                .filter { (r, g, b) -> r + g + b > 150 }.groupingBy { it }.eachCount().maxBy { it.value }.key
+        }
+        /** The first row, from the top, in which a map is drawn between [xs]. Null = there is none. */
+        fun topOfMap(xs: IntRange): Int? = (0 until image.height).firstOrNull { y -> xs.count { x -> rgb(x, y) == radarColour } >= 10 }
     }
 
     /**
@@ -239,18 +255,18 @@ class RadarPageTest {
      * how long each frame took.
      */
     private fun render(name: String, loaded: Instant, now: Instant, fail: Boolean = false, width: Int = 1920, height: Int = 1080,
-                       palette: Palette = DarkPalette, animate: Boolean = false, maps: Boolean = false, timedMs: Long = 0): Rendered {
+                       palette: Palette = DarkPalette, animate: Boolean = false, maps: Boolean = false, timedMs: Long = 0, textScale: Float = 1f): Rendered {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         val frames = (0 until 7).map { frame(loaded.minusSeconds(120 + 600L * (6 - it))) }
         val api = StillApi { if (maps) loopWithMaps(frames) else loop(frames) }
         var clock = loaded
-        val ctl = DashboardController(api, scope, null, DashboardConfig(location = HomeLocation("Tampa", 27.95, -82.46, "America/New_York")), { clock })
+        val ctl = DashboardController(api, scope, null, DashboardConfig(location = HomeLocation("Tampa", 27.95, -82.46, "America/New_York"), textScale = textScale), { clock })
         try {
             runBlocking { assertTrue(ctl.refreshRadar()) }
             clock = now
             if (fail) { api.answer = { throw IOException("No network connection (cannot reach ${Radar.HOST})") }; runBlocking { ctl.refreshRadar() } }
             val ui = DashboardUiState(Tab.RADAR).apply { radarAnimate = animate }
-            val scene = ImageComposeScene(width, height, Density(1f)) { DashboardTheme(palette) { HomeDashboard(ctl, DesktopPlatform(log), ui) } }
+            val scene = ImageComposeScene(width, height, Density(1f)) { DashboardTheme(palette, textScale) { HomeDashboard(ctl, DesktopPlatform(log), ui) } }
             val began = System.nanoTime()
             val until = System.currentTimeMillis() + 1500
             do { scene.render(System.nanoTime() - began); Thread.sleep(50) } while (System.currentTimeMillis() < until)
@@ -319,6 +335,39 @@ class RadarPageTest {
             if (w > h) {
                 val credit = page.count(w / 2 until w - 16, h - 42 until h - 16) { (r, g, b) -> r > 140 && g > 140 && b > 140 }
                 assertTrue(credit > 40, "$w x $h: credit line not at the bottom of the page ($credit light pixels)")
+            }
+        }
+    }
+
+    /**
+     * A small window with large text has no room for everything. The wider map must not be drawn over the tab bar, the
+     * heading and the warning above it (its shape is fixed, so it used to do that when no height was left for it), and
+     * the warning, the buttons, the whole colour key and the credit line must stay.
+     */
+    @Test fun smallWindowsWithLargeTextKeepWhatMatters() {
+        val loaded = Instant.parse("2025-06-01T18:15:00Z")
+        fun inAccent(page: Rendered, w: Int): Int = page.count(0 until w, 0 until page.topOfMap(20 until w * 2 / 5)!!) { (r, g, b) -> g > r + 60 && b > r + 80 }
+        val key = mapOf("very light" to 0x5A86C8, "light" to 0x22A022, "moderate" to 0xF2D21A, "heavy" to 0xD9261C, "extreme or hail" to 0xD957E8)
+        for ((scale, windows) in listOf(1.4f to listOf(1024 to 600, 1024 to 768, 600 to 1024), 1.6f to listOf(1024 to 600, 1024 to 768), 1f to listOf(800 to 480))) {
+            // the tab bar and the heading with room to spare: the selected tab, both buttons and the link, all in the accent colour
+            val whole = inAccent(render("small-reference-$scale", loaded, loaded.plusSeconds(60), textScale = scale), 1920)
+            for ((w, h) in windows) for (old in listOf(false, true)) {
+                val name = "$w x $h, text ${(scale * 100).toInt()} %" + if (old) ", not refreshed for 3 hours" else ""
+                val page = render("small-${w}x$h-$scale${if (old) "-old" else ""}", loaded, loaded.plusSeconds(if (old) 3 * 3600 + 600 else 60), fail = old, width = w, height = h, textScale = scale)
+                val close = page.topOfMap(20 until w * 2 / 5)!!
+                val wider = page.topOfMap(w * 72 / 100 until w - 20)
+                assertTrue(wider == null || wider >= close, "$name: the wider map starts at $wider, over what is above the maps (the close map starts at $close)")
+                val accent = inAccent(page, w)
+                assertTrue(accent in whole * 85 / 100..whole * 115 / 100, "$name: a tab, a button or the link is cut off or covered ($accent of $whole pixels)")
+                for ((entry, rgb) in key) {
+                    val n = page.count(0 until w, 0 until h) { (r, g, b) -> (r shl 16) + (g shl 8) + b == rgb }
+                    assertTrue(n >= 36 * 20 * 9 / 10, "$name: '$entry' of the colour key is cut off ($n pixels)")
+                }
+                val credit = page.count(w / 2 until w - 16, h - 42 until h - 16) { (r, g, b) -> r > 140 && g > 140 && b > 140 }
+                if (w > h) assertTrue(credit > 40, "$name: credit line not at the bottom of the page ($credit light pixels)")
+                // the frame of the warning: two pixels at its top and two at its bottom, from one side of the page to the other
+                val frame = (0 until close).count { y -> page.count(16 until w - 16, y..y) { (r, g, b) -> r == 0xF5 && g == 0x7C && b == 0 } >= (w - 32) * 9 / 10 }
+                assertEquals(if (old) 4 else 0, frame, "$name: rows of the warning's frame")
             }
         }
     }

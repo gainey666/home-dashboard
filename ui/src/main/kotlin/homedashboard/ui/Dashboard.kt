@@ -5,6 +5,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -37,6 +39,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import homedashboard.DashboardConfig
@@ -68,6 +71,7 @@ class DashboardUiState(initial: Tab = Tab.HOME) {
  * The whole dashboard. Embeddable: give it a controller (core), a platform (URL opening, image decoding) and
  * optionally a composable for the appliances slot on the status screen.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HomeDashboard(
     ctl: DashboardController,
@@ -84,8 +88,8 @@ fun HomeDashboard(
     val now = rememberNow(ctl::now)
     CompositionLocalProvider(LocalDisplayZone provides Insights.displayZone(cfg.location, fc.value), LocalClock24h provides cfg.clock24h) {
     Column(Modifier.fillMaxSize().background(p.bg)) {
-        // ---- tab bar
-        Row(Modifier.fillMaxWidth().background(p.panel).padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        // ---- tab bar: one row; what does not fit in a narrow window or with large text goes to the next row as a whole
+        FlowRow(Modifier.fillMaxWidth().background(p.panel).padding(horizontal = 12.dp, vertical = 6.dp)) {
             // count and colour go by the alerts that are in effect: a list that could not be refreshed may hold ended ones
             val inEffect = if (alertsOutside) null else homedashboard.AlertSort.inEffect(alerts, now, cfg.refresh.alertsMinutes, ALERTS_STALE_FACTOR)
             for (t in Tab.visible(cfg)) {
@@ -98,18 +102,22 @@ fun HomeDashboard(
                     sel -> p.accent
                     else -> p.dim
                 }
-                Text(label, color = fg, style = MaterialTheme.typography.titleMedium, fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
-                    modifier = Modifier.clickable { state.tab = t }
+                Text(label, color = fg, style = MaterialTheme.typography.titleMedium, fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium, maxLines = 1, softWrap = false,
+                    modifier = Modifier.align(Alignment.CenterVertically).clickable { state.tab = t }
                         .background(if (sel) p.panel2 else p.panel, RoundedCornerShape(10.dp)).padding(horizontal = 14.dp, vertical = 8.dp))
             }
-            Spacer(Modifier.weight(1f))
-            Text(cfg.location.name.ifBlank { "No location set" }, style = MaterialTheme.typography.bodyMedium, color = p.dim, maxLines = 1,
-                modifier = Modifier.widthIn(max = 360.dp).padding(end = 12.dp))
-            TextButton(onClick = { ctl.refreshAll() }) { Text("⟳ Refresh") }
-            TextButton(onClick = {
-                val k = !cfg.kiosk
-                ctl.updateConfig(cfg.copy(kiosk = k)); platform.onKioskChanged(k)
-            }) { Text(if (cfg.kiosk) "⤡ Exit kiosk" else "⤢ Kiosk") }
+            // the location gives way before the buttons do (no-break spaces: a button is never narrower than its whole label)
+            Row(Modifier.weight(1f).align(Alignment.CenterVertically), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                    Text(cfg.location.name.ifBlank { "No location set" }, style = MaterialTheme.typography.bodyMedium, color = p.dim, maxLines = 1,
+                        overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 360.dp).padding(end = 12.dp))
+                }
+                TextButton(onClick = { ctl.refreshAll() }) { Text("⟳\u00A0Refresh", maxLines = 1, softWrap = false) }
+                TextButton(onClick = {
+                    val k = !cfg.kiosk
+                    ctl.updateConfig(cfg.copy(kiosk = k)); platform.onKioskChanged(k)
+                }) { Text(if (cfg.kiosk) "⤡\u00A0Exit\u00A0kiosk" else "⤢\u00A0Kiosk", maxLines = 1, softWrap = false) }
+            }
         }
         // ---- file problems (unreadable config.json / prep.json, failed save): say so instead of silently using defaults
         if (status.isNotBlank()) WarningStrip(status.replace("\n", " · "), Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp)) {

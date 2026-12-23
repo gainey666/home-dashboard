@@ -39,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -49,10 +50,13 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.MeasurePolicy
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -71,7 +75,9 @@ import homedashboard.RadarView
 import java.time.Instant
 import java.util.IdentityHashMap
 import kotlin.coroutines.coroutineContext
+import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 /**
  * The decoded pictures of the radar loop that is on screen.
@@ -234,12 +240,16 @@ object RadarLayout {
     const val KEY_HEIGHT = 210f
     /** Vertical gap between a map and the text under it. */
     const val TEXT_GAP = 16f
+    /** A wider map lower than this (at text scale 1) is covered by its own labels: the page shows none instead. */
+    const val LEAST_MAP_HEIGHT = 140f
     /** Share of the width the close map may take when its text sits under it (the wider map keeps a useful size). */
     private const val SPLIT_SHARE = 0.68f
     /** The close map may get this much smaller to make room for its text under it (1920x1200: it stays 99.7 % as wide). */
     private const val SPLIT_KEEPS = 0.95f
     private const val A = Radar.ASPECT.toFloat()
     private const val LOCAL_SHARE = 0.56f
+    /** Share of the height that the close map keeps in a small upright window. */
+    private const val STACKED_LEAST = 0.4f
 
     fun plan(width: Float, height: Float, textScale: Float = 1f): Plan {
         val k = textScale.coerceIn(0.7f, 2f)
@@ -247,6 +257,8 @@ object RadarLayout {
         val infoW = INFO_WIDTH * k
         if (height > width) {
             val maps = (height - infoH - 2 * GAP).coerceAtLeast(0f)
+            // no useful size left for the wider map: the close map gets its room, and the text gives up what it can
+            if (maps * (1 - LOCAL_SHARE) < LEAST_MAP_HEIGHT * k) return Plan(Kind.STACKED, min(width, max(maps, height * STACKED_LEAST) * A), 0f)
             return Plan(Kind.STACKED, min(width, maps * LOCAL_SHARE * A), min(width, maps * (1 - LOCAL_SHARE) * A))
         }
         val local = min(height * A, width * 0.62f)
@@ -261,7 +273,7 @@ object RadarLayout {
         val rest = (width - local - GAP).coerceAtLeast(0f)
         val beside = min(rest, (height - infoH).coerceAtLeast(0f) * A)
         val across = min(rest - GAP - infoW, height * A)
-        return if (across > beside) Plan(Kind.ACROSS, local, across) else Plan(Kind.BESIDE, local, beside)
+        return if (across > beside && across >= LEAST_MAP_HEIGHT * k * A) Plan(Kind.ACROSS, local, across) else Plan(Kind.BESIDE, local, beside)
     }
 }
 
@@ -375,93 +387,126 @@ fun RadarTab(ctl: DashboardController, platform: DashboardPlatform, state: Dashb
             val plan = RadarLayout.plan(maxWidth.value, maxHeight.value, cfg.textScale)
             val gap = RadarLayout.GAP.dp
             val map: @Composable (RadarView, Modifier) -> Unit = { v, m -> RadarMap(v, m, pictures, frame, previous, labelled, fade.value, current, cfg.clock24h) }
-            val time: @Composable () -> Unit = { RadarTime(newest, now, current, frames.map { it.time }, labelled?.time, cfg.clock24h) }
-            val info: @Composable () -> Unit = {
-                Column {
-                    time()
-                    Spacer(Modifier.height(18.dp))
-                    RadarKey()
-                }
-            }
-            val credit: @Composable () -> Unit = {
-                Text("Radar: NOAA / National Weather Service (MRMS). Map: U.S. Geological Survey.", style = MaterialTheme.typography.bodySmall)
-            }
-            // the wider map takes what is left after the text (weight, fill = false), so the text is never pushed off the page
+            val wider: @Composable (Modifier) -> Unit = { m -> map(RadarView.REGIONAL, m) }
+            val time: @Composable (Modifier) -> Unit = { m -> RadarTime(newest, now, current, m) }
+            val marks: @Composable (Modifier) -> Unit = { m -> FrameStrip(frames.map { it.time }, labelled?.time, current, cfg.clock24h, m) }
             when (plan.kind) {
                 RadarLayout.Kind.BESIDE -> Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(gap)) {
                     map(RadarView.LOCAL, Modifier.width(plan.localWidth.dp))
-                    Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
-                        Column(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                            map(RadarView.REGIONAL, Modifier.weight(1f, fill = false))
-                            info()
-                        }
-                        credit()
-                    }
+                    SideColumn(Modifier.weight(1f).fillMaxHeight(), wider, time, marks)
                 }
                 RadarLayout.Kind.BESIDE_SPLIT -> Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(gap)) {
-                    Column(Modifier.width(plan.localWidth.dp), verticalArrangement = Arrangement.spacedBy(RadarLayout.TEXT_GAP.dp)) {
+                    Column(Modifier.width(plan.localWidth.dp)) {
                         map(RadarView.LOCAL, Modifier.width(plan.localWidth.dp))
-                        time()
+                        time(Modifier.padding(top = RadarLayout.TEXT_GAP.dp))
+                        marks(Modifier.padding(top = 10.dp))
                     }
-                    Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
-                        Column(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(RadarLayout.TEXT_GAP.dp)) {
-                            map(RadarView.REGIONAL, Modifier.weight(1f, fill = false))
-                            RadarKey()
-                        }
-                        credit()
-                    }
+                    SideColumn(Modifier.weight(1f).fillMaxHeight(), wider)
                 }
                 RadarLayout.Kind.ACROSS -> Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(gap)) {
                     map(RadarView.LOCAL, Modifier.width(plan.localWidth.dp))
                     map(RadarView.REGIONAL, Modifier.weight(1f, fill = false))
-                    Column(Modifier.width((RadarLayout.INFO_WIDTH * cfg.textScale.coerceIn(0.7f, 2f)).dp).fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
-                        info()
-                        credit()
-                    }
+                    SideColumn(Modifier.width((RadarLayout.INFO_WIDTH * cfg.textScale.coerceIn(0.7f, 2f)).dp).fillMaxHeight(), null, time, marks)
                 }
-                RadarLayout.Kind.STACKED -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                RadarLayout.Kind.STACKED -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(RadarLayout.TEXT_GAP.dp)) {
                     map(RadarView.LOCAL, Modifier.width(plan.localWidth.dp))
-                    map(RadarView.REGIONAL, Modifier.weight(1f, fill = false))
-                    info()
-                    credit()
+                    SideColumn(Modifier.weight(1f).fillMaxWidth(), wider, time, marks)
                 }
             }
         }
     }
 }
 
-/** First half of the text beside the maps: time and age of the newest picture, the marks of the loop. */
+/** The pieces of [SideColumn]. Notes and credit come in a long and a short form. */
+private enum class Piece { MAP, TIME, MARKS, KEY, NOTE, SHORT_NOTE, CREDIT, SHORT_CREDIT }
+
+/** One way to fill [SideColumn]. */
+private class Fill(val map: Boolean, val note: Piece?, val credit: Piece = Piece.CREDIT, val marks: Boolean = true)
+
+/** From everything down to the least that must be there: the time of the picture, the colour key and the credit. */
+private val FILLS = listOf(
+    Fill(map = true, Piece.NOTE), Fill(map = true, Piece.SHORT_NOTE),
+    Fill(map = false, Piece.NOTE), Fill(map = false, Piece.SHORT_NOTE), Fill(map = false, Piece.SHORT_NOTE, Piece.SHORT_CREDIT),
+    Fill(map = false, null, Piece.SHORT_CREDIT), Fill(map = false, null, Piece.SHORT_CREDIT, marks = false),
+)
+
+/**
+ * The column with the text: the wider map on top (when [map] is given and there is room for it), then the time of the
+ * newest picture, the loop marks, the colour key, a note, and the credit line at the bottom.
+ *
+ * A small window with large text cannot hold all of that. The texts are measured, and the first entry of [FILLS] that
+ * fits is shown. The map only gets what the texts leave: a map that asks for its own height would be drawn over the
+ * heading and the warning above it.
+ */
 @Composable
-private fun RadarTime(newest: Instant?, now: Instant, current: Boolean, times: List<Instant>, shown: Instant?, h24: Boolean) {
+private fun SideColumn(modifier: Modifier, map: (@Composable (Modifier) -> Unit)?, time: (@Composable (Modifier) -> Unit)? = null, marks: (@Composable (Modifier) -> Unit)? = null) {
     val p = LocalPalette.current
-    val zone = LocalDisplayZone.current
-    Column {
-        Text(if (current) "Newest picture" else "Newest picture · not current", style = MaterialTheme.typography.titleMedium, color = if (current) p.dim else p.watch)
-        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text(Fmt.asOf(newest, now, zone, h24), style = MaterialTheme.typography.headlineLarge, color = if (current) p.text else p.watch)
-            Text(Fmt.ago(newest, now), style = MaterialTheme.typography.titleLarge, color = if (current) p.dim else p.watch, modifier = Modifier.padding(bottom = 3.dp))
-        }
-        Spacer(Modifier.height(10.dp))
-        FrameStrip(times, shown, current, h24)
+    val least = (RadarLayout.LEAST_MAP_HEIGHT * LocalScale.current).dp
+    val note: @Composable (Piece, String) -> Unit = { piece, text ->
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = p.dim, modifier = Modifier.layoutId(piece).padding(top = 10.dp))
     }
+    val credit: @Composable (Piece, String) -> Unit = { piece, text ->
+        Text(text, style = MaterialTheme.typography.bodySmall, modifier = Modifier.layoutId(piece).padding(top = 8.dp))
+    }
+    Layout({
+        map?.invoke(Modifier.layoutId(Piece.MAP))
+        time?.invoke(Modifier.layoutId(Piece.TIME))
+        marks?.invoke(Modifier.layoutId(Piece.MARKS).padding(top = 10.dp))
+        RadarKey(Modifier.layoutId(Piece.KEY).padding(top = if (time != null) 18.dp else 0.dp))
+        note(Piece.NOTE, "The rings show the distance from home. Radar shows rain and snow in the air, not what reaches the ground.")
+        note(Piece.SHORT_NOTE, "Radar shows rain in the air, not on the ground.")
+        credit(Piece.CREDIT, "Radar: NOAA / National Weather Service (MRMS). Map: U.S. Geological Survey.")
+        credit(Piece.SHORT_CREDIT, "Radar: NOAA / NWS (MRMS). Map: USGS.")
+    }, modifier.clipToBounds(), remember(least) {
+        MeasurePolicy { pieces, constraints ->
+            val width = constraints.maxWidth; val height = constraints.maxHeight
+            val wider = pieces.firstOrNull { it.layoutId == Piece.MAP }
+            val texts = pieces.filter { it !== wider }.associate { it.layoutId to it.measure(Constraints(maxWidth = width)) }
+            fun shown(f: Fill) = listOfNotNull(texts[Piece.TIME], if (f.marks) texts[Piece.MARKS] else null, texts[Piece.KEY], texts[f.note], texts[f.credit])
+            val gap = RadarLayout.TEXT_GAP.dp.roundToPx()
+            // the height that is left for the wider map
+            fun left(f: Fill) = height - gap - shown(f).sumOf { it.height }
+            val fill = FILLS.firstOrNull { if (it.map) wider != null && left(it) >= least.roundToPx() else left(it) + gap >= 0 } ?: FILLS.last()
+            val picture = if (!fill.map) null else {
+                val h = min(left(fill), (width / MAP_ASPECT).roundToInt())
+                wider!!.measure(Constraints.fixed(min(width, (h * MAP_ASPECT).roundToInt()), h))
+            }
+            layout(width, height) {
+                picture?.place(0, 0)
+                var y = if (picture != null) picture.height + gap else 0
+                for (text in shown(fill)) {
+                    text.place(0, if (text === texts[fill.credit]) max(y, height - text.height) else y)
+                    y += text.height
+                }
+            }
+        }
+    })
 }
 
-/** Second half: the colour key and what radar does and does not show. */
+/** Time and age of the newest picture. In a narrow column the age goes to its own line. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun RadarKey() {
+private fun RadarTime(newest: Instant?, now: Instant, current: Boolean, modifier: Modifier) {
     val p = LocalPalette.current
-    Column {
-        // large enough to tell the colours apart from across the room; wraps as whole entries in a narrow column
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            for ((name, colour) in RAIN_SCALE) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(Modifier.size(width = 36.dp, height = 20.dp).background(colour, RoundedCornerShape(3.dp)))
-                Text(name, style = MaterialTheme.typography.titleMedium, maxLines = 1, softWrap = false)
-            }
+    val zone = LocalDisplayZone.current
+    Column(modifier) {
+        Text(if (current) "Newest picture" else "Newest picture · not current", style = MaterialTheme.typography.titleMedium, color = if (current) p.dim else p.watch)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Text(Fmt.asOf(newest, now, zone, LocalClock24h.current), style = MaterialTheme.typography.headlineLarge, color = if (current) p.text else p.watch)
+            Text(Fmt.ago(newest, now), style = MaterialTheme.typography.titleLarge, color = if (current) p.dim else p.watch, modifier = Modifier.align(Alignment.Bottom).padding(bottom = 3.dp))
         }
-        Spacer(Modifier.height(10.dp))
-        Text("The rings show the distance from home. Radar shows rain and snow in the air, not what reaches the ground.",
-            style = MaterialTheme.typography.bodyMedium, color = p.dim)
+    }
+}
+
+/** The colour key, large enough to tell the colours apart from across the room; wraps as whole entries in a narrow column. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RadarKey(modifier: Modifier) {
+    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        for ((name, colour) in RAIN_SCALE) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.size(width = 36.dp, height = 20.dp).background(colour, RoundedCornerShape(3.dp)))
+            Text(name, style = MaterialTheme.typography.titleMedium, maxLines = 1, softWrap = false)
+        }
     }
 }
 
@@ -469,6 +514,7 @@ private fun RadarKey() {
  * One map: background, the radar picture (cross-faded from the one before), distance rings, the home marker, and on
  * the close map the time of the picture that is on screen.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RadarMap(view: RadarView, modifier: Modifier, pictures: RadarPictures, frame: RadarPictures.Shown?, previous: RadarPictures.Shown?,
                      labelled: RadarPictures.Shown?, fade: Float, current: Boolean, h24: Boolean) {
@@ -498,8 +544,10 @@ private fun RadarMap(view: RadarView, modifier: Modifier, pictures: RadarPicture
         val mark = p.accent; val line = p.text; val plate = p.panel
         val ringStyle = MaterialTheme.typography.bodyMedium.copy(color = p.text, fontWeight = FontWeight.SemiBold)
         val homeStyle = (if (local) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium).copy(color = p.text, fontWeight = FontWeight.SemiBold)
+        val titleStyle = MaterialTheme.typography.titleMedium
         Canvas(Modifier.fillMaxSize()) {
             val c = Offset(size.width / 2, size.height / 2)
+            val underTitle = titleStyle.lineHeight.toPx() + 22.dp.toPx()
             fun label(text: androidx.compose.ui.text.TextLayoutResult, at: Offset) {
                 val padX = 6.dp.toPx(); val padY = 1.dp.toPx()
                 drawRoundRect(plate.copy(alpha = 0.88f), Offset(at.x - padX, at.y - padY), Size(text.size.width + 2 * padX, text.size.height + 2 * padY), CornerRadius(5.dp.toPx()))
@@ -510,7 +558,9 @@ private fun RadarMap(view: RadarView, modifier: Modifier, pictures: RadarPicture
                 drawCircle(halo.copy(alpha = 0.55f), r, c, style = Stroke(3.5.dp.toPx()))
                 drawCircle(line.copy(alpha = 0.85f), r, c, style = Stroke(1.5.dp.toPx()))
                 val t = measurer.measure("$miles mi", ringStyle)
-                label(t, Offset(c.x - t.size.width / 2f, c.y - r - t.size.height / 2f))
+                // at the top of the ring; on a small map, where the title would cover it, at the lower right
+                val top = c.y - r - t.size.height / 2f
+                label(t, if (top >= underTitle) Offset(c.x - t.size.width / 2f, top) else Offset(c.x + r * 0.7f - t.size.width / 2f, c.y + r * 0.7f - t.size.height / 2f))
             }
             val r = (if (local) 16 else 11).dp.toPx()
             val w = (if (local) 4 else 3).dp.toPx()
@@ -521,11 +571,12 @@ private fun RadarMap(view: RadarView, modifier: Modifier, pictures: RadarPicture
             val t = measurer.measure("Home", homeStyle)
             label(t, Offset(c.x + r + 14.dp.toPx(), c.y - t.size.height / 2f))
         }
-        Row(Modifier.align(Alignment.TopStart).padding(10.dp).background(p.panel.copy(alpha = 0.88f), RoundedCornerShape(8.dp)).padding(horizontal = 10.dp, vertical = 5.dp),
-            verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(if (local) "Around home" else "Wider region", style = MaterialTheme.typography.titleMedium, maxLines = 1, softWrap = false)
+        // title; the size of the area is left out on a map that is too small for the whole line
+        FlowRow(Modifier.align(Alignment.TopStart).padding(10.dp).background(p.panel.copy(alpha = 0.88f), RoundedCornerShape(8.dp)).padding(horizontal = 10.dp, vertical = 5.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp), maxLines = 1) {
+            Text(if (local) "Around home" else "Wider region", style = titleStyle, maxLines = 1, softWrap = false, modifier = Modifier.align(Alignment.Bottom))
             Text("about ${"%,d".format(java.util.Locale.US, view.widthMiles)} mi (${"%,d".format(java.util.Locale.US, view.widthKm)} km) across",
-                style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                style = MaterialTheme.typography.bodySmall, maxLines = 1, softWrap = false, modifier = Modifier.align(Alignment.Bottom))
         }
         if (labelled != null && local) Text(Fmt.time(labelled.time, zone, h24), style = MaterialTheme.typography.titleLarge, color = if (current) p.text else p.watch,
             modifier = Modifier.align(Alignment.BottomStart).padding(10.dp).background(p.panel.copy(alpha = 0.88f), RoundedCornerShape(8.dp)).padding(horizontal = 10.dp, vertical = 4.dp))
@@ -535,11 +586,11 @@ private fun RadarMap(view: RadarView, modifier: Modifier, pictures: RadarPicture
 
 /** One mark per picture of the loop, the one on screen lit; first and last labelled with their time. Shrinks to the room it gets. */
 @Composable
-private fun FrameStrip(times: List<Instant>, shown: Instant?, current: Boolean, h24: Boolean) {
+private fun FrameStrip(times: List<Instant>, shown: Instant?, current: Boolean, h24: Boolean, modifier: Modifier) {
     val p = LocalPalette.current
     val zone = LocalDisplayZone.current
     if (times.isEmpty()) return
-    Row(Modifier.width((130 + 36 * times.size).dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+    Row(modifier.width((130 + 36 * times.size).dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
         Text(Fmt.time(times.first(), zone, h24), style = MaterialTheme.typography.bodyMedium, maxLines = 1, softWrap = false, modifier = Modifier.padding(end = 4.dp))
         for (t in times) {
             val on = t == shown
