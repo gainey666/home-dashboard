@@ -70,6 +70,7 @@ fun DailyTab(ctl: DashboardController, now: Instant) {
             LoadState(fc.loading, fc.error, fc.updated, now)
         }
         if (f == null) return@Column
+        if (f.source == OpenMeteo.SOURCE) OpenMeteoCredit(modifier = Modifier.padding(top = 4.dp))
         val lo = days.mapNotNull { it.lo }.minOrNull() ?: 0.0
         val hi = days.mapNotNull { it.hi }.maxOrNull() ?: 1.0
         val u = f.units

@@ -13,6 +13,7 @@ No account, no API key, no tracking.
 ## Screenshots
 
 Taken with the app's own screenshot mode for the test city (Tampa, Florida) with default settings.
+[Weather data by Open-Meteo.com](https://open-meteo.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ![Status screen, dark theme](docs/screens/01_status_dark.png)
 
@@ -212,14 +213,15 @@ The MIT licence covers this code, not the data. Each service below has its own t
 links go to the service's own page. Checked in December 2026.
 
 * Weather, air quality and geocoding: [Weather data by Open-Meteo.com](https://open-meteo.com/), under
-  [CC BY 4.0](https://open-meteo.com/en/licence).
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
   The free API is for non-commercial use only, with limits of 10,000 calls a day, 5,000 an hour and 600 a
   minute; a site or app with advertising or subscriptions counts as commercial and needs their paid plan. See
   [their terms](https://open-meteo.com/en/terms). With default settings one install sends roughly 120 requests
   a day (forecast every 15 minutes, air quality every hour).
-  Their licence page also asks for a link to Open-Meteo next to where the data is shown. The app names
-  Open-Meteo in Settings and on the first-start page, but **does not yet show that credit on the weather
-  screens**; if you show the app in public, add the credit yourself.
+  [Their licence page](https://open-meteo.com/en/licence) **requires** a link to Open-Meteo next to every place
+  that shows its data. The app has that link on the Home, Hourly and Daily pages and under the results of the
+  place search, and names the licence in Settings; keep it there if you change the app. The app rounds the values
+  and turns them into short hints (rain in the next hour, what to wear); those are not Open-Meteo's words.
 * Place names in the city search: [GeoNames](https://www.geonames.org/), Creative Commons Attribution, served
   through Open-Meteo.
 * Alerts, US forecasts and tropical storm data: NOAA, the US National Weather Service (`api.weather.gov`) and

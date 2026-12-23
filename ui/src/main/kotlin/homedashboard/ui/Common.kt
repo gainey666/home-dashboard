@@ -31,7 +31,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
@@ -148,6 +152,19 @@ fun LoadState(loading: Boolean, error: String?, updated: Instant?, now: Instant,
         else if (updated != null) Text("Updated ${Fmt.ago(updated, now)}", style = MaterialTheme.typography.bodySmall)
     }
 }
+
+/** Small text that ends in a link; a click anywhere on it opens [url]. */
+@Composable
+fun CreditLine(text: String, link: String, url: String, modifier: Modifier = Modifier) {
+    val p = LocalPalette.current
+    val links = LocalUriHandler.current
+    Text(buildAnnotatedString { append(text); withStyle(SpanStyle(color = p.link)) { append(link) } }, style = MaterialTheme.typography.bodySmall,
+        modifier = modifier.clickable { links.openUri(url) })
+}
+
+/** Open-Meteo's licence requires this credit, as a link, next to every place that shows its data (https://open-meteo.com/en/licence). */
+@Composable
+fun OpenMeteoCredit(what: String = "Weather data", modifier: Modifier = Modifier) = CreditLine("$what by ", "Open-Meteo.com", "https://open-meteo.com/", modifier)
 
 /** Zone and clock style for time labels in shared pieces; set once by [HomeDashboard] (the home location's zone). */
 val LocalDisplayZone = staticCompositionLocalOf<ZoneId> { ZoneId.of("UTC") }

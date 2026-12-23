@@ -38,6 +38,8 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -86,7 +88,8 @@ fun HomeDashboard(
     val fc by ctl.forecast.collectAsState()
     val status by ctl.status.collectAsState()
     val now = rememberNow(ctl::now)
-    CompositionLocalProvider(LocalDisplayZone provides Insights.displayZone(cfg.location, fc.value), LocalClock24h provides cfg.clock24h) {
+    val links = remember(platform) { object : UriHandler { override fun openUri(uri: String) = platform.openUrl(uri) } }
+    CompositionLocalProvider(LocalDisplayZone provides Insights.displayZone(cfg.location, fc.value), LocalClock24h provides cfg.clock24h, LocalUriHandler provides links) {
     Column(Modifier.fillMaxSize().background(p.bg)) {
         // ---- tab bar: one row; what does not fit in a narrow window or with large text goes to the next row as a whole
         FlowRow(Modifier.fillMaxWidth().background(p.panel).padding(horizontal = 12.dp, vertical = 6.dp)) {
@@ -196,4 +199,5 @@ fun LocationSearch(ctl: DashboardController, onPicked: () -> Unit = {}) {
             }
         }
     }
+    if (results.isNotEmpty()) OpenMeteoCredit("Place search", Modifier.padding(top = 4.dp))
 }

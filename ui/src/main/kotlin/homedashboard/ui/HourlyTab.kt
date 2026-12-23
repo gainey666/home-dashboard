@@ -6,6 +6,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -37,6 +40,7 @@ import androidx.compose.ui.unit.sp
 import homedashboard.DashboardController
 import homedashboard.Hour
 import homedashboard.Insights
+import homedashboard.OpenMeteo
 import homedashboard.Units
 import homedashboard.WeatherCodes
 import java.time.Instant
@@ -44,6 +48,7 @@ import java.time.ZoneId
 import kotlin.math.roundToInt
 
 /** Scrollable hourly graph: temperature + feels-like, precip chance + amount, wind + gusts (with direction). */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HourlyTab(ctl: DashboardController, now: Instant) {
     val p = LocalPalette.current
@@ -53,7 +58,7 @@ fun HourlyTab(ctl: DashboardController, now: Instant) {
     // the source decides how many hours there really are (the weather service has about 156)
     val hrs = f?.let { Insights.hourlyWindow(it.hours, now, cfg.hourlyHours.coerceIn(72, 240)) }.orEmpty()
     Column(Modifier.fillMaxSize().padding(16.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
             Text(if (hrs.isEmpty()) "Hourly forecast" else "Next ${hrs.size} hours", style = MaterialTheme.typography.headlineMedium)
             Legend("Temp", p.temp); Legend("Feels like", p.feels); Legend("Precip chance", p.rain.copy(alpha = 0.45f))
             Legend("Precip amount", p.rain); Legend("Wind", p.wind); Legend("Gusts", p.gust)
@@ -62,13 +67,14 @@ fun HourlyTab(ctl: DashboardController, now: Instant) {
         }
         if (f == null) { Text("No forecast yet", color = p.dim); return@Column }
         val zone = Insights.displayZone(cfg.location, f)
-        Text("Source: ${f.source}" + if (f.source == "NWS") " (no feels-like, gusts or amounts in the NWS hourly product)" else "",
+        if (f.source == OpenMeteo.SOURCE) OpenMeteoCredit(modifier = Modifier.padding(vertical = 4.dp))
+        else Text("Source: ${f.source}" + if (f.source == "NWS") " (no feels-like, gusts or amounts in the NWS hourly product)" else "",
             style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 4.dp))
         val scroll = rememberScrollState()
         val tm = rememberTextMeasurer()
         val colW = 46.dp
         Box(Modifier.fillMaxWidth().weight(1f).horizontalScroll(scroll)) {
-            Canvas(Modifier.width(colW * hrs.size + 40.dp).fillMaxSize()) {
+            Canvas(Modifier.width(colW * hrs.size + 40.dp).fillMaxSize().clipToBounds()) {
                 drawHourly(hrs, f.units, zone, cfg.clock24h, colW.toPx(), tm, p, LocalScaleValue)
             }
         }
@@ -94,12 +100,15 @@ private fun DrawScope.drawHourly(hrs: List<Hour>, u: Units, zone: ZoneId, h24: B
     val label = TextStyle(color = p.text, fontSize = 14.sp * k, fontWeight = FontWeight.SemiBold)
     val dayStyle = TextStyle(color = p.accent, fontSize = 15.sp * k, fontWeight = FontWeight.Bold)
     val h = size.height
-    // vertical bands
+    // vertical bands; under 510 pixels the usual shares would push the wind out at the bottom: there the bands share what is left
     val headerH = 56f
-    val tempTop = headerH + 24f; val tempH = h * 0.40f
-    val rainTop = tempTop + tempH + 26f; val rainH = h * 0.20f
-    val windTop = rainTop + rainH + 30f; val windH = (h - windTop - 28f).coerceAtLeast(40f)
+    val low = h < 510f; val left = (h - 164f).coerceAtLeast(0f)
+    val tempTop = headerH + 24f; val tempH = if (low) left * 0.5f else h * 0.40f
+    val rainTop = tempTop + tempH + 26f; val rainH = if (low) left * 0.2f else h * 0.20f
+    val windTop = rainTop + rainH + 30f; val windH = if (low) left * 0.3f else h - windTop - 28f
     fun x(i: Int) = colW * i + colW / 2
+    // measured without limits: drawText(TextMeasurer, ...) throws for a place below the canvas, which closes the app
+    fun text(s: String, at: Offset, style: TextStyle) = drawText(tm.measure(s, style), topLeft = at)
 
     // day separators + header
     hrs.forEachIndexed { i, hr ->
@@ -107,10 +116,10 @@ private fun DrawScope.drawHourly(hrs: List<Hour>, u: Units, zone: ZoneId, h24: B
         if (!hr.isDay) drawRect(p.panel2.copy(alpha = 0.55f), Offset(colW * i, headerH), Size(colW, h - headerH))
         if (local.hour == 0 || i == 0) {
             if (local.hour == 0) drawLine(p.line, Offset(colW * i, 0f), Offset(colW * i, h), 2f)
-            drawText(tm, Fmt.pattern("EEE MMM d").withZone(zone).format(hr.time), Offset(colW * i + 6, 2f), dayStyle)
+            text(Fmt.pattern("EEE MMM d").withZone(zone).format(hr.time), Offset(colW * i + 6, 2f), dayStyle)
         }
-        if (i % 2 == 0 || hrs.size <= 48) drawText(tm, Fmt.hour(hr.time, zone, h24), Offset(x(i) - 14, 26f), small)
-        drawText(tm, WeatherCodes.glyph(hr.code, hr.text, hr.isDay), Offset(x(i) - 7, headerH + 2), TextStyle(color = p.dim, fontSize = 13.sp * k))
+        if (i % 2 == 0 || hrs.size <= 48) text(Fmt.hour(hr.time, zone, h24), Offset(x(i) - 14, 26f), small)
+        text(WeatherCodes.glyph(hr.code, hr.text, hr.isDay), Offset(x(i) - 7, headerH + 2), TextStyle(color = p.dim, fontSize = 13.sp * k))
     }
 
     // ---- temperature + feels-like
@@ -133,14 +142,14 @@ private fun DrawScope.drawHourly(hrs: List<Hour>, u: Units, zone: ZoneId, h24: B
             val t = hr.temp ?: return@forEachIndexed
             if (i % 3 == 0) {
                 drawCircle(p.temp, 5f, Offset(x(i), y(t)))
-                drawText(tm, "${t.roundToInt()}°", Offset(x(i) - 12, y(t) - 26), label)
-                hr.feels?.let { fl -> if ((fl - t).let { d -> d > 2 || d < -2 }) drawText(tm, "${fl.roundToInt()}°", Offset(x(i) - 12, y(fl) + 6), TextStyle(color = p.feels, fontSize = 12.sp * k)) }
+                text("${t.roundToInt()}°", Offset(x(i) - 12, y(t) - 26), label)
+                hr.feels?.let { fl -> if ((fl - t).let { d -> d > 2 || d < -2 }) text("${fl.roundToInt()}°", Offset(x(i) - 12, y(fl) + 6), TextStyle(color = p.feels, fontSize = 12.sp * k)) }
             }
         }
     }
 
     // ---- precipitation: chance (light bar to 100 %) + amount (dark bar, scaled to max(0.25 in, data))
-    drawText(tm, "Precip", Offset(4f, rainTop - 22), small)
+    text("Precip", Offset(4f, rainTop - 22), small)
     drawLine(p.line, Offset(0f, rainTop + rainH), Offset(size.width, rainTop + rainH), 1f)
     val maxAmt = maxOf(if (u.precipitation == "mm") 6.0 else 0.25, hrs.maxOf { it.precip ?: 0.0 })
     hrs.forEachIndexed { i, hr ->
@@ -152,12 +161,12 @@ private fun DrawScope.drawHourly(hrs: List<Hour>, u: Units, zone: ZoneId, h24: B
             val ah = (rainH * (amt / maxAmt)).toFloat().coerceAtLeast(3f)
             drawRect(p.rain, Offset(colW * i + 12, rainTop + rainH - ah), Size(colW - 24, ah))
         }
-        if (pop >= 20 && (i % 2 == 0 || pop >= 50)) drawText(tm, "$pop%", Offset(x(i) - 14, rainTop + rainH - bh - 18), TextStyle(color = p.rain, fontSize = 12.sp * k))
-        if (amt >= (if (u.precipitation == "mm") 0.5 else 0.02)) drawText(tm, Fmt.precip(amt, u).substringBefore(' '), Offset(x(i) - 14, rainTop + rainH + 2), TextStyle(color = p.rain, fontSize = 11.sp * k))
+        if (pop >= 20 && (i % 2 == 0 || pop >= 50)) text("$pop%", Offset(x(i) - 14, rainTop + rainH - bh - 18), TextStyle(color = p.rain, fontSize = 12.sp * k))
+        if (amt >= (if (u.precipitation == "mm") 0.5 else 0.02)) text(Fmt.precip(amt, u).substringBefore(' '), Offset(x(i) - 14, rainTop + rainH + 2), TextStyle(color = p.rain, fontSize = 11.sp * k))
     }
 
     // ---- wind + gusts
-    drawText(tm, "Wind (${u.windLabel})", Offset(4f, windTop - 22), small)
+    text("Wind (${u.windLabel})", Offset(4f, windTop - 22), small)
     val winds = hrs.flatMap { listOfNotNull(it.wind, it.gust) }
     if (winds.isNotEmpty()) {
         val top = maxOf(winds.max() * 1.15, 10.0)
@@ -176,7 +185,7 @@ private fun DrawScope.drawHourly(hrs: List<Hour>, u: Units, zone: ZoneId, h24: B
         hrs.forEachIndexed { i, hr ->
             if (i % 3 != 0) return@forEachIndexed
             val w = hr.wind ?: return@forEachIndexed
-            drawText(tm, "${w.roundToInt()}" + (hr.gust?.let { "/${it.roundToInt()}" } ?: ""), Offset(x(i) - 16, y(maxOf(w, hr.gust ?: w)) - 22), TextStyle(color = p.text, fontSize = 12.sp * k))
+            text("${w.roundToInt()}" + (hr.gust?.let { "/${it.roundToInt()}" } ?: ""), Offset(x(i) - 16, y(maxOf(w, hr.gust ?: w)) - 22), TextStyle(color = p.text, fontSize = 12.sp * k))
             hr.windDir?.let { d -> windArrow(Offset(x(i), windTop + windH + 14), d.toFloat(), p.dim) }
         }
     }

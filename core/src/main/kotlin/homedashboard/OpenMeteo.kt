@@ -31,6 +31,9 @@ private fun enc(s: String) = URLEncoder.encode(s, Charsets.UTF_8)
 
 /** Open-Meteo (free, no key, no account). Only the coordinates are sent. */
 object OpenMeteo {
+    /** [Forecast.source] of a forecast from here. Its licence requires a link next to the data. */
+    const val SOURCE = "Open-Meteo"
+
     private const val HOURLY = "temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code," +
         "wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,is_day,relative_humidity_2m"
     private const val DAILY = "weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min," +
@@ -123,7 +126,7 @@ object OpenMeteo {
             t.indices.map { i -> Quarter(Instant.ofEpochSecond(t[i].lng() ?: 0), p?.getOrNull(i).dbl(), pp?.getOrNull(i).lng()?.toInt()) }
         } ?: emptyList()
 
-        return Forecast("Open-Meteo", zone, current, hours, days, quarters, units)
+        return Forecast(SOURCE, zone, current, hours, days, quarters, units)
     }
 
     fun parseAir(text: String): AirQuality {

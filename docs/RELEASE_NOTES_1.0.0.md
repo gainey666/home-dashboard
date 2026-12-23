@@ -63,8 +63,6 @@ On first start the app asks for a city or ZIP code. Nothing is looked up before 
 * "Next advisory" on the tropics page is an estimate from the hurricane center's usual schedule.
 * The "Appliances" box on the home screen is an empty slot for your own code.
 * Pollen data exists only for Europe and is hidden elsewhere.
-* The weather screens do not yet show the "Weather data by Open-Meteo.com" credit that Open-Meteo asks for next
-  to its data; it is named in Settings and in the README.
 * In some window shapes a strip at the bottom left of the Radar page stays empty: about 50 pixels high at
   1440x900, about 80 at 1280x1024, more in a window that is as tall as it is wide.
 
@@ -89,8 +87,9 @@ its files on your computer.
 ## Data and licences
 
 * Code: MIT.
-* Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0). Their free API is for non-commercial
-  use only.
+* Weather data by [Open-Meteo.com](https://open-meteo.com/)
+  ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Their licence requires a link to them next to the
+  data, which the weather pages show. Their free API is for non-commercial use only.
 * Alerts, US forecasts, radar and storm data: NOAA / US National Weather Service / National Hurricane Center.
   Base map: U.S. Geological Survey, National Geospatial Program. This project is not affiliated with or
   endorsed by any of them.

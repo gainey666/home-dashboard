@@ -5,6 +5,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -33,6 +35,7 @@ import homedashboard.Compass
 import homedashboard.DashboardController
 import homedashboard.Freshness
 import homedashboard.Insights
+import homedashboard.OpenMeteo
 import homedashboard.Tropics
 import homedashboard.WeatherCodes
 import java.time.Instant
@@ -44,6 +47,7 @@ const val ALERTS_STALE_FACTOR = 3
 const val TROPICS_STALE_FACTOR = 2
 
 /** Wall/TV status screen: clock + current + alerts banner + next 12 h + appliances slot. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun StatusScreen(ctl: DashboardController, state: DashboardUiState, now: Instant, applianceSlot: (@Composable () -> Unit)?) {
     val p = LocalPalette.current
@@ -129,16 +133,16 @@ fun StatusScreen(ctl: DashboardController, state: DashboardUiState, now: Instant
                     Spacer(Modifier.weight(1f))
                     Insights.rainHint(f, now)?.let { Text("☂ $it", style = MaterialTheme.typography.titleLarge, color = p.rain) }
                     Text("Wear: " + Insights.wearHint(f, now, air.value), style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    LoadState(fc.loading, fc.error, fc.updated, now, Modifier.padding(top = 6.dp))
                 }
             }
         }
 
-        // ---- next 12 hours
+        // ---- next 12 hours, and where the weather on this page comes from and how old it is: this card keeps its height when
+        //      a small window cuts the ones above
         f?.let { fx ->
             val hrs = Insights.hourlyWindow(fx.hours, now, 12)
-            if (hrs.isNotEmpty()) Card(Modifier.fillMaxWidth(), pad = 12.dp) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Card(Modifier.fillMaxWidth(), pad = 8.dp) {
+                if (hrs.isNotEmpty()) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     for (h in hrs) Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
                         Text(Fmt.hour(h.time, zone, cfg.clock24h), style = MaterialTheme.typography.bodyMedium, color = p.dim)
                         Text(WeatherCodes.glyph(h.code, h.text, h.isDay), fontSize = (26 * k).sp)
@@ -146,6 +150,11 @@ fun StatusScreen(ctl: DashboardController, state: DashboardUiState, now: Instant
                         Text(Fmt.pct(h.pop), style = MaterialTheme.typography.bodyMedium, color = if ((h.pop ?: 0) >= 40) p.rain else p.faint)
                         Text("${Fmt.windNum(h.wind)}/${Fmt.windNum(h.gust)}", style = MaterialTheme.typography.bodySmall)
                     }
+                }
+                FlowRow(Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                    if (fx.source == OpenMeteo.SOURCE) OpenMeteoCredit()
+                    LoadState(fc.loading, fc.error, fc.updated, now)
+                    if (fx.source != OpenMeteo.SOURCE && air.value != null) OpenMeteoCredit("Air quality and UV data")
                 }
             }
         }

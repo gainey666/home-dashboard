@@ -130,6 +130,7 @@ fun SettingsTab(ctl: DashboardController, platform: DashboardPlatform) {
         Text("Privacy: no account, no API keys, no tracking. Only your home coordinates go to Open-Meteo / api.weather.gov " +
             "(forecast, air quality, alerts); while the Radar page is open, NOAA and the U.S. Geological Survey are asked for maps of the area " +
             "around home (to about 1 km). NHC and news feeds are plain downloads. Saved in config.json.", style = MaterialTheme.typography.bodyMedium, color = p.dim)
+        CreditLine("Weather, air quality and place search: data by Open-Meteo.com, rounded and summarised here. Licence of the data: ", "CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/")
 
         Card(Modifier.fillMaxWidth()) {
             SectionTitle("Home location")
