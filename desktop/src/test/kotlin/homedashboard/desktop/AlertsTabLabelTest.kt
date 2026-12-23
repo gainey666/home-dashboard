@@ -27,31 +27,37 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * The "Alerts (n)" label of the tab bar, drawn without a window. A list that could not be refreshed must not keep
- * counting, or keep the colour of, an alert that has ended since.
+ * The "Alerts (n)" label of the tab bar and the banner of the home page, drawn without a window. A list that could not
+ * be refreshed must not keep counting, or keep the colour of, an alert whose end time has passed since. An alert for
+ * which the weather service gives no end time must stay.
  */
 class AlertsTabLabelTest {
     private val now = Instant.parse("2025-06-01T20:00:00Z")
     private val log = FileLog(File.createTempFile("hd-tab-test", ".log").apply { deleteOnExit() })
 
-    private fun alert(id: String, event: String, ends: String?) =
-        Alert(id, event, "$event for the test", "", "Severe", "Likely", "Expected", "Test County", "", "", null, null, ends?.let(Instant::parse), "NWS Test", "")
+    private fun alert(id: String, event: String, ends: String?, expires: String? = null) =
+        Alert(id, event, "$event for the test", "", "Severe", "Likely", "Expected", "Test County", "", "", null, null, ends?.let(Instant::parse), "NWS Test", "", expires?.let(Instant::parse))
 
     private val ended = alert("over", "Tornado Warning", "2025-06-01T14:30:00Z")
     private val running = alert("running", "Flood Watch", "2025-06-01T23:00:00Z")
 
+    /** "Until further notice", and the message ran out an hour ago. */
+    private val noEnd = alert("open", "Flood Warning", null, expires = "2025-06-01T19:00:00Z")
+
     /** The pixels of the tab bar (top 56 rows) with [alerts] loaded, on the Prep page, which shows no alerts itself. */
-    private fun tabBar(alerts: Loadable<List<Alert>>): IntArray {
+    private fun tabBar(alerts: Loadable<List<Alert>>): IntArray = draw(Tab.PREP, alerts, 1280, 400).copyOf(1280 * 56)
+
+    private fun draw(tab: Tab, alerts: Loadable<List<Alert>>, width: Int, height: Int): IntArray {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         val ctl = DashboardController(HomeApi(createHttpClient()), scope, null, DashboardConfig(location = HomeLocation("Tampa", 27.95, -82.46, "America/New_York")), { now })
         try {
             ctl.alerts.value = alerts
-            val scene = ImageComposeScene(1280, 400, Density(1f)) { DashboardTheme(DarkPalette) { HomeDashboard(ctl, DesktopPlatform(log), DashboardUiState(Tab.PREP)) } }
+            val scene = ImageComposeScene(width, height, Density(1f)) { DashboardTheme(DarkPalette) { HomeDashboard(ctl, DesktopPlatform(log), DashboardUiState(tab)) } }
             val began = System.nanoTime()
             repeat(6) { scene.render(System.nanoTime() - began); Thread.sleep(40) }
             val bitmap = Bitmap.makeFromImage(scene.render(System.nanoTime() - began))
             scene.close()
-            return IntArray(1280 * 56) { bitmap.getColor(it % 1280, it / 1280) }
+            return IntArray(width * height) { bitmap.getColor(it % width, it / width) }
         } finally { ctl.stop(); scope.cancel() }
     }
 
@@ -71,5 +77,21 @@ class AlertsTabLabelTest {
         // a stale list whose alerts are all over: same as no alerts at all
         val allOver = tabBar(Loadable(listOf(ended), error = "No network connection", updated = now.minusSeconds(30)))
         assertTrue(allOver.contentEquals(tabBar(Loadable(emptyList(), updated = now.minusSeconds(30)))), "stale list with only ended alerts: the tab still shows a count or a colour")
+    }
+
+    /** An outage during a flood or a hurricane: the message on screen runs out, the warning does not. */
+    @Test fun warningWithoutAnEndTimeStaysWhenTheListIsStale() {
+        val offline = Loadable(listOf(noEnd), error = "No network connection", updated = now.minusSeconds(2 * 3600))
+        // the tab label looks exactly as it did while the list was current
+        assertTrue(tabBar(offline).contentEquals(tabBar(Loadable(listOf(noEnd), updated = now.minusSeconds(30)))), "the tab no longer counts or colours a warning without an end time")
+        // the home page keeps its red banner; a warning whose own end time has passed loses it
+        assertTrue(red(draw(Tab.HOME, offline, 1280, 720)) > 20_000, "the home page lost the banner of a warning without an end time")
+        assertTrue(red(draw(Tab.HOME, offline.copy(value = listOf(ended)), 1280, 720)) < 2_000, "the home page still shows the banner of an ended warning")
+        // the alerts page says so with one more line of text in the colour of a warning strip
+        fun orange(pixels: IntArray) = pixels.count { it and 0xFFFFFF == 0xF57C00 }
+        val current = orange(draw(Tab.ALERTS, Loadable(listOf(noEnd), updated = now.minusSeconds(30)), 1280, 720))
+        val before = orange(draw(Tab.ALERTS, offline.copy(value = listOf(noEnd.copy(expires = now.plusSeconds(60)))), 1280, 720))
+        val after = orange(draw(Tab.ALERTS, offline, 1280, 720))
+        assertTrue(after > before + 200 && before > current, "no note that the warning may still be in effect ($current, $before, $after orange pixels)")
     }
 }

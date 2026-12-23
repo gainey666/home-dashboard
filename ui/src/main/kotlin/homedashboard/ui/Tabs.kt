@@ -286,13 +286,19 @@ fun AlertsTab(ctl: DashboardController, platform: DashboardPlatform, state: Dash
                         Text(a.event, style = MaterialTheme.typography.headlineMedium, color = if (a.level == AlertLevel.ADVISORY && !p.dark) p.text else c)
                         Chip(a.level.label, c, p.onLevel(a.level))
                         // the list could not be refreshed and this alert's end time has passed: it is no longer counted in the tab label
-                        if (suspect && a.ends != null && !a.ends!!.isAfter(now)) Chip("Ended", p.panel2, p.watch)
+                        if (suspect && a.endPassed(now)) Chip("End time passed", p.panel2, p.watch)
                         if (a.hazard != Hazard.OTHER) Chip(a.hazard.label, p.panel2, p.text)
                         Chip("${a.severity} · ${a.urgency} · ${a.certainty}", p.panel2, p.dim)
                     }
                     if (a.nwsHeadline.isNotBlank()) Text(a.nwsHeadline, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 4.dp))
-                    Text("${Fmt.dayTime(a.onset, zone, cfg.clock24h)} → ${Fmt.dayTime(a.ends, zone, cfg.clock24h)} · ${a.sender}",
-                        style = MaterialTheme.typography.bodyMedium, color = p.dim)
+                    val end = when {
+                        a.ends != null -> Fmt.dayTime(a.ends, zone, cfg.clock24h)
+                        a.untilFurtherNotice -> "until further notice"
+                        else -> "no end time given"
+                    }
+                    Text("${Fmt.dayTime(a.onset, zone, cfg.clock24h)} → $end · ${a.sender}", style = MaterialTheme.typography.bodyMedium, color = p.dim)
+                    // the list could not be refreshed and the message has run out: it is still counted, because nothing says that it is over
+                    if (suspect && a.mayStillApply(now)) Text("May still be in effect - check weather.gov", style = MaterialTheme.typography.titleMedium, color = p.watch)
                     Text(a.areaDesc, style = MaterialTheme.typography.bodySmall, maxLines = if (open) 10 else 1, overflow = TextOverflow.Ellipsis)
                     if (open) SelectionContainer {
                         Column(Modifier.padding(top = 10.dp)) {

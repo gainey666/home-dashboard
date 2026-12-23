@@ -215,6 +215,36 @@ class LogicTest {
         assertEquals(null, AlertSort.inEffect(Loadable(), now, 2, 3))
     }
 
+    /**
+     * The weather service gives some alerts no end ("until further notice": floods, hurricane warnings), only a time at
+     * which the message runs out. When the connection is down at that time, the alert must not be taken for over.
+     */
+    @Test fun alertWithoutAnEndTimeKeepsCountingOffline() {
+        val runsOut = Instant.parse("2025-06-01T19:00:00Z")
+        fun parsed(ends: String, vtec: String) = Nws.parseAlerts("""{"features":[{"properties":{"id":"a","event":"Flood Warning","status":"Actual",
+            "messageType":"Update","severity":"Severe","onset":"2025-06-01T09:00:00-04:00","ends":$ends,"expires":"2025-06-01T15:00:00-04:00",
+            "parameters":{$vtec}}}]}""")
+        fun counted(list: List<Alert>, now: Instant) = AlertSort.inEffect(Loadable(list, error = "No network connection", updated = runsOut.minusSeconds(1800)), now, 2, 3)!!.size
+
+        val open = parsed("null", """"VTEC":["/O.CON.KXXX.FL.W.0006.000000T0000Z-000000T0000Z/"]""")
+        val noCode = parsed("null", "")
+        for (list in listOf(open, noCode)) {
+            val a = list.single()
+            assertEquals(null, a.ends); assertEquals(runsOut, a.expires)
+            // until the message runs out it simply stands; after that it is counted on, with a note that it may still be in effect
+            assertEquals(1, counted(list, runsOut.minusSeconds(60))); assertTrue(!a.mayStillApply(runsOut.minusSeconds(60)))
+            for (later in listOf(runsOut, runsOut.plusSeconds(300), runsOut.plusSeconds(3 * 86400))) {
+                assertEquals(1, counted(list, later), "$later"); assertTrue(a.mayStillApply(later) && !a.endPassed(later), "$later")
+            }
+        }
+        assertTrue(open.single().untilFurtherNotice && !noCode.single().untilFurtherNotice)
+        // the same warning with an end time: over when that time has passed, not when the message runs out
+        val ending = parsed("\"2025-06-01T18:00:00-04:00\"", """"VTEC":["/O.CON.KXXX.FL.W.0006.000000T0000Z-250601T2200Z/"]""")
+        assertEquals(1, counted(ending, runsOut.plusSeconds(300)))
+        assertEquals(0, counted(ending, Instant.parse("2025-06-01T22:00:00Z")))
+        ending.single().let { assertTrue(!it.untilFurtherNotice && !it.mayStillApply(runsOut.plusSeconds(300)) && it.endPassed(Instant.parse("2025-06-01T22:00:00Z"))) }
+    }
+
     @Test fun freshness() {
         val now = Instant.parse("2025-06-01T12:00:00Z")
         assertTrue(Freshness.isStale(null, now, 2, 3))

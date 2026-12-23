@@ -68,6 +68,12 @@ class ParseTest {
         val all = Nws.parseAlerts(fx("nws_alerts_sample.json"))
         assertTrue(all.size >= 20)
         assertTrue(all.none { it.event == "Test Message" }, "status=Test is filtered")
+        // the end of the event and the end of the message are two different times
+        val wind = all.first { it.event == "High Wind Warning" }
+        assertEquals(Instant.parse("2026-12-11T15:00:00Z"), wind.ends); assertEquals(Instant.parse("2026-12-10T23:30:00Z"), wind.expires)
+        // no end of the event given: the time the message runs out is not passed off as one
+        val statement = all.first { it.event == "Special Weather Statement" }
+        assertNull(statement.ends); assertEquals(Instant.parse("2026-12-10T10:00:00Z"), statement.expires); assertFalse(statement.untilFurtherNotice)
     }
 
     @Test fun windParsing() {

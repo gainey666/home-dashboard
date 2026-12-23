@@ -46,10 +46,16 @@ All times are shown in the time zone of the location you set, not the computer's
 Alerts, the radar and the tropics page only cover the United States and nearby waters. The forecast works
 worldwide. For a place outside the US the Alerts and Radar pages say so and the app stops asking for them.
 
-When a refresh fails, the last data stays on screen with a warning that says how old it is. The home screen
-shows a strip ("Alerts not updated since ...") whenever the alert list is not current. Alerts whose end time
-has passed since then are left out of the banner and of the count and colour of the Alerts tab, and are marked
-"Ended" in the list. A failed fetch is tried again after a minute, then at growing gaps up to the normal interval.
+When a refresh fails, the last data stays on screen with a warning that says how old it is. A failed fetch is
+tried again after a minute, then at growing gaps up to the normal interval. The home screen shows a strip
+("Alerts not updated since ...") whenever the alert list is not current. In such an old list:
+
+* An alert whose end time has passed is left out of the banner and of the count and colour of the Alerts tab, and
+  is marked "End time passed". It may have been extended since then, which the app cannot know.
+* An alert for which the weather service gives no end time ("until further notice", as with many floods and with
+  hurricane warnings) stays in all three. When its message has run out, the list says that it may still be in effect.
+
+So check weather.gov whenever that strip is there.
 
 ## Radar
 

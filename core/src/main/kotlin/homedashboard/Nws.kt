@@ -88,6 +88,9 @@ object Nws {
         }
     }
 
+    /** End of the event in the weather service's own event code (VTEC) when it lasts until further notice. */
+    private const val VTEC_NO_END = "-000000T0000Z/"
+
     fun parseAlerts(text: String): List<Alert> {
         val feats = lenientJson.parseToJsonElement(text)["features"].arr() ?: return emptyList()
         return feats.mapNotNull { f ->
@@ -108,9 +111,11 @@ object Nws {
                 instruction = p["instruction"].str() ?: "",
                 sent = parseTime(p["sent"].str()),
                 onset = parseTime(p["onset"].str()) ?: parseTime(p["effective"].str()),
-                ends = parseTime(p["ends"].str()) ?: parseTime(p["expires"].str()),
+                ends = parseTime(p["ends"].str()),   // may be null; "expires" is about the message, not the event
                 sender = p["senderName"].str() ?: "",
                 url = p["@id"].str() ?: f["id"].str() ?: "",
+                expires = parseTime(p["expires"].str()),
+                untilFurtherNotice = p["parameters"]["VTEC"].strList().any { it.trim().endsWith(VTEC_NO_END) },
             )
         }
     }
