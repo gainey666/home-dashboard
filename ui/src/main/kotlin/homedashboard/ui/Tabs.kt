@@ -267,9 +267,9 @@ fun AlertsTab(ctl: DashboardController, platform: DashboardPlatform, state: Dash
                     style = MaterialTheme.typography.bodyLarge, color = p.dim)
             }
         }
+        val suspect = Freshness.suspect(alerts, now, cfg.refresh.alertsMinutes, ALERTS_STALE_FACTOR)
         if (!outside && list != null && list.isEmpty()) item {
             // green "none" only when the list is current; an old empty list proves nothing
-            val suspect = Freshness.suspect(alerts, now, cfg.refresh.alertsMinutes, ALERTS_STALE_FACTOR)
             Card(Modifier.fillMaxWidth()) {
                 if (suspect) Text("No alerts as of ${Fmt.asOf(alerts.updated, now, zone, cfg.clock24h)} (${Fmt.ago(alerts.updated, now)}) - could not refresh. Check weather.gov.",
                     style = MaterialTheme.typography.headlineMedium, color = p.watch)
@@ -285,6 +285,8 @@ fun AlertsTab(ctl: DashboardController, platform: DashboardPlatform, state: Dash
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(a.event, style = MaterialTheme.typography.headlineMedium, color = if (a.level == AlertLevel.ADVISORY && !p.dark) p.text else c)
                         Chip(a.level.label, c, p.onLevel(a.level))
+                        // the list could not be refreshed and this alert's end time has passed: it is no longer counted in the tab label
+                        if (suspect && a.ends != null && !a.ends!!.isAfter(now)) Chip("Ended", p.panel2, p.watch)
                         if (a.hazard != Hazard.OTHER) Chip(a.hazard.label, p.panel2, p.text)
                         Chip("${a.severity} · ${a.urgency} · ${a.certainty}", p.panel2, p.dim)
                     }

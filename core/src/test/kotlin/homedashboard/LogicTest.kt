@@ -196,6 +196,25 @@ class LogicTest {
         assertEquals(listOf("running", "open"), AlertSort.stillActive(list, now).map { it.id })
     }
 
+    /** Tab label and home banner: a list that could not be refreshed is counted and coloured without its ended alerts. */
+    @Test fun staleListCountsOnlyAlertsStillInEffect() {
+        val now = Instant.parse("2025-06-01T20:00:00Z")
+        fun a(id: String, event: String, ends: String?) = Alert(id, event, "", "", "", "", "", "", "", "", null, null, ends?.let(Instant::parse), "", "")
+        val list = AlertSort.sort(listOf(a("over", "Tornado Warning", "2025-06-01T14:30:00Z"), a("running", "Heat Advisory", "2025-06-01T21:00:00Z"), a("open", "Flood Watch", null)))
+        // current list: everything the service sent, the warning on top
+        val fresh = AlertSort.inEffect(Loadable(list, updated = now.minusSeconds(60)), now, 2, 3)!!
+        assertEquals(3, fresh.size); assertEquals(AlertLevel.WARNING, fresh.first().level)
+        // refresh failed: the ended warning neither counts nor sets the colour
+        val failed = AlertSort.inEffect(Loadable(list, error = "x", updated = now.minusSeconds(60)), now, 2, 3)!!
+        assertEquals(listOf("open", "running"), failed.map { it.id }); assertEquals(AlertLevel.WATCH, failed.first().level)
+        // no error, but older than three intervals: the same
+        assertEquals(2, AlertSort.inEffect(Loadable(list, updated = now.minusSeconds(3600)), now, 2, 3)!!.size)
+        // every alert of a stale list is over: nothing to count
+        assertEquals(0, AlertSort.inEffect(Loadable(listOf(a("over", "Tornado Warning", "2025-06-01T14:30:00Z")), error = "x", updated = now.minusSeconds(60)), now, 2, 3)!!.size)
+        // nothing loaded yet
+        assertEquals(null, AlertSort.inEffect(Loadable(), now, 2, 3))
+    }
+
     @Test fun freshness() {
         val now = Instant.parse("2025-06-01T12:00:00Z")
         assertTrue(Freshness.isStale(null, now, 2, 3))

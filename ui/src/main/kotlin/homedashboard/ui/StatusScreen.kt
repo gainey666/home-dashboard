@@ -64,7 +64,7 @@ fun StatusScreen(ctl: DashboardController, state: DashboardUiState, now: Instant
         if (alertsSuspect) WarningStrip(
             (if (alerts.updated != null) "Alerts not updated since ${Fmt.asOf(alerts.updated, now, zone, cfg.clock24h)} (${Fmt.ago(alerts.updated, now)})"
             else "Alerts could not be loaded") + " - check weather.gov", onClick = { state.tab = Tab.ALERTS })
-        val shownAlerts = alerts.value?.let { if (alertsSuspect) AlertSort.stillActive(it, now) else it }
+        val shownAlerts = AlertSort.inEffect(alerts, now, cfg.refresh.alertsMinutes, ALERTS_STALE_FACTOR)
         shownAlerts?.takeIf { it.isNotEmpty() }?.let { AlertBanner(it) { state.tab = Tab.ALERTS } }
 
         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(14.dp)) {

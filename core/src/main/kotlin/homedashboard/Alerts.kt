@@ -97,6 +97,13 @@ object AlertSort {
     /** Without alerts that have already ended. Used when the list could not be refreshed and may be old. */
     fun stillActive(alerts: List<Alert>, now: Instant): List<Alert> = alerts.filter { it.ends == null || it.ends.isAfter(now) }
 
+    /**
+     * The alerts to count and to colour by (tab label, home banner). A list that could not be refreshed, or is older
+     * than [factor] refresh intervals, may hold alerts that are over: those are left out. Null while nothing is loaded.
+     */
+    fun inEffect(alerts: Loadable<List<Alert>>, now: Instant, intervalMinutes: Int, factor: Int): List<Alert>? =
+        alerts.value?.let { if (Freshness.suspect(alerts, now, intervalMinutes, factor)) stillActive(it, now) else it }
+
     /** Warnings not notified before (by id). */
     fun newWarnings(alerts: List<Alert>, seen: Set<String>): List<Alert> =
         alerts.filter { it.level == AlertLevel.WARNING && it.id !in seen }

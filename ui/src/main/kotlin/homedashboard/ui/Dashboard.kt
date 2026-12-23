@@ -78,6 +78,7 @@ fun HomeDashboard(
     val p = LocalPalette.current
     val cfg by ctl.config.collectAsState()
     val alerts by ctl.alerts.collectAsState()
+    val alertsOutside by ctl.alertsOutsideCoverage.collectAsState()
     val fc by ctl.forecast.collectAsState()
     val status by ctl.status.collectAsState()
     val now = rememberNow(ctl::now)
@@ -85,11 +86,13 @@ fun HomeDashboard(
     Column(Modifier.fillMaxSize().background(p.bg)) {
         // ---- tab bar
         Row(Modifier.fillMaxWidth().background(p.panel).padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            // count and colour go by the alerts that are in effect: a list that could not be refreshed may hold ended ones
+            val inEffect = if (alertsOutside) null else homedashboard.AlertSort.inEffect(alerts, now, cfg.refresh.alertsMinutes, ALERTS_STALE_FACTOR)
             for (t in Tab.visible(cfg)) {
                 val sel = state.tab == t
-                val n = if (t == Tab.ALERTS) alerts.value?.size ?: 0 else 0
+                val n = if (t == Tab.ALERTS) inEffect?.size ?: 0 else 0
                 val label = if (n > 0) "${t.label} ($n)" else t.label
-                val top = alerts.value?.firstOrNull()
+                val top = inEffect?.firstOrNull()
                 val fg = when {
                     t == Tab.ALERTS && top != null -> p.levelColor(top.level).let { if (top.level == homedashboard.AlertLevel.ADVISORY && !p.dark) p.watch else it }
                     sel -> p.accent
