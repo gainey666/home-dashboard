@@ -1,0 +1,22 @@
+# Gradle / Kotlin build output
+.gradle/
+.kotlin/
+build/
+*/build/
+local.properties
+
+# IDE
+.idea/
+*.iml
+.vscode/
+out/
+
+# app data, logs, generated screenshots
+data/
+test-output/
+*.log
+hs_err_pid*
+
+# OS
+Thumbs.db
+.DS_Store

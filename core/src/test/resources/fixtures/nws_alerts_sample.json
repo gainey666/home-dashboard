@@ -1,0 +1,2188 @@
+{
+ "@context": [
+  "https://geojson.org/geojson-ld/geojson-context.jsonld",
+  {
+   "@version": "1.1",
+   "wx": "https://api.weather.gov/ontology#",
+   "@vocab": "https://api.weather.gov/ontology#"
+  }
+ ],
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.cc90365f50392364469b5d72801130d2f128564f.003.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.cc90365f50392364469b5d72801130d2f128564f.003.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.cc90365f50392364469b5d72801130d2f128564f.003.1",
+    "areaDesc": "Bitterroot/Sapphire Mountains",
+    "geocode": {
+     "SAME": [
+      "030039",
+      "030063",
+      "030081"
+     ],
+     "UGC": [
+      "MTZ006"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/MTZ006"
+    ],
+    "references": [],
+    "sent": "2026-12-10T01:21:00-07:00",
+    "effective": "2026-12-10T01:21:00-07:00",
+    "onset": "2026-12-10T22:00:00-07:00",
+    "expires": "2026-12-11T11:15:00-07:00",
+    "ends": "2026-12-12T05:00:00-07:00",
+    "status": "Actual",
+    "messageType": "Alert",
+    "category": "Met",
+    "severity": "Moderate",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Winter Weather Advisory",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Missoula MT",
+    "headline": "Winter Weather Advisory issued December 10 at 1:21AM MST until December 12 at 5:00AM MST by NWS Missoula MT",
+    "description": "...STRONG COLD FRONT THURSDAY NIGHT, SNOW BANDS FRIDAY AND FRIDAY\nNIGHT...\n\n* WHAT...Snow expected. Total snow accumulations 6 to 8 inches on the\npasses, 1 to 3 inches for lower elevations. Winds gusting as high\nas 40 mph. Snow bands on Friday and Friday night will bring the\npotential for dramatic visibility reductions and quickly changing\nroad conditions.\n\n* WHERE...Highway 93 Sula to Lost Trail Pass and Lolo Pass.\n\n* WHEN...From 10 PM this evening to 5 AM MST Saturday.\n\n* IMPACTS...Travel could be very difficult. The hazardous conditions\nwill impact the Friday morning and evening commutes.",
+    "instruction": "Slow down and use caution while traveling. The latest road conditions\nfor the state you are calling from can be obtained by calling 5 1 1.",
+    "response": "Execute",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "WSWMSO"
+     ],
+     "WMOidentifier": [
+      "WWUS45 KMSO 100821"
+     ],
+     "NWSheadline": [
+      "WINTER WEATHER ADVISORY IN EFFECT FROM 10 PM THIS EVENING TO 5 AM MST SATURDAY"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "VTEC": [
+      "/O.NEW.KMSO.WW.Y.0033.261211T0500Z-261212T1200Z/"
+     ],
+     "eventEndingTime": [
+      "2026-12-12T05:00:00-07:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "NWS"
+     ],
+     "NationalWeatherService": [
+      "WWY"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.0eebedd3f2ccd0c01e3fc747bc90a82374e1469d.001.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.0eebedd3f2ccd0c01e3fc747bc90a82374e1469d.001.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.0eebedd3f2ccd0c01e3fc747bc90a82374e1469d.001.1",
+    "areaDesc": "St. Andrews Bay Waterways",
+    "geocode": {
+     "SAME": [
+      "077735"
+     ],
+     "UGC": [
+      "GMZ735"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/GMZ735"
+    ],
+    "references": [],
+    "sent": "2026-12-10T03:19:00-05:00",
+    "effective": "2026-12-10T03:19:00-05:00",
+    "onset": "2026-12-10T16:00:00-05:00",
+    "expires": "2026-12-10T15:30:00-05:00",
+    "ends": "2026-12-11T07:00:00-05:00",
+    "status": "Actual",
+    "messageType": "Alert",
+    "category": "Met",
+    "severity": "Minor",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Small Craft Advisory",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Tallahassee FL",
+    "headline": "Small Craft Advisory issued December 10 at 3:19AM EST until December 11 at 7:00AM EST by NWS Tallahassee FL",
+    "description": "* WHAT...Northwest winds 10 to 20 kt with gusts up to 25 kt\nexpected.\n\n* WHERE...St. Andrews Bay Waterways.\n\n* WHEN...From 3 PM this afternoon to 6 AM CST Friday.\n\n* IMPACTS...A Small Craft Advisory means that wind speeds of 20 to\n33 knots, or seas of 7 feet or greater, are expected to produce\nhazardous conditions for small craft. These hazardous conditions\nmay result in poor vessel handling and steering response,\nbroaching, overturned dinghies and kayaks, slips and falls on\nslippery decks, rub damage along docks and seawalls, and\ndragging anchors.",
+    "instruction": "Inexperienced mariners, especially those operating smaller\nvessels, should avoid navigating in hazardous conditions.",
+    "response": "Avoid",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "MWWTAE"
+     ],
+     "WMOidentifier": [
+      "WHUS72 KTAE 100819"
+     ],
+     "NWSheadline": [
+      "SMALL CRAFT ADVISORY IN EFFECT FROM 3 PM THIS AFTERNOON TO 6 AM CST FRIDAY"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "VTEC": [
+      "/O.EXB.KTAE.SC.Y.0041.261210T2100Z-261211T1200Z/"
+     ],
+     "eventEndingTime": [
+      "2026-12-11T07:00:00-05:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "NWS"
+     ],
+     "NationalWeatherService": [
+      "SCY"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0-KEEPALIVE-43491",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0-KEEPALIVE-43491",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0-KEEPALIVE-43491",
+    "areaDesc": "Montgomery",
+    "geocode": {
+     "SAME": [
+      "024031"
+     ],
+     "UGC": [
+      "MDC031"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/county/MDC031"
+    ],
+    "references": [],
+    "sent": "2026-12-10T08:13:32+00:00",
+    "effective": "2026-12-10T08:13:32+00:00",
+    "onset": null,
+    "expires": "2026-12-10T08:23:32+00:00",
+    "ends": null,
+    "status": "Test",
+    "messageType": "Alert",
+    "category": "Met",
+    "severity": "Unknown",
+    "certainty": "Unknown",
+    "urgency": "Unknown",
+    "event": "Test Message",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS",
+    "headline": null,
+    "description": "Monitoring message only. Please disregard.",
+    "instruction": "Monitoring message only. Please disregard.",
+    "response": "None",
+    "note": "This is only a test for monitoring of vital dissemination systems.",
+    "parameters": {
+     "AWIPSidentifier": [
+      "KEPWBC"
+     ],
+     "WMOidentifier": [
+      "NZUS91 KWBC 100813"
+     ],
+     "BLOCKCHANNEL": [
+      "CMAS",
+      "EAS",
+      "NWEM"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "NWS"
+     ],
+     "NationalWeatherService": [
+      "TST"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.a1faec822da5300bbe05ab1e838274cfa905bdcf.001.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.a1faec822da5300bbe05ab1e838274cfa905bdcf.001.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.a1faec822da5300bbe05ab1e838274cfa905bdcf.001.1",
+    "areaDesc": "Coastal waters from Tarpon Springs to Suwannee River FL out 20 NM; Coastal waters from Englewood to Tarpon Springs FL out 20 NM; Waters from Tarpon Springs to Suwannee River FL out 20 to 60 NM; Waters from Englewood to Tarpon Springs FL out 20 to 60 NM",
+    "geocode": {
+     "SAME": [
+      "077850",
+      "077853",
+      "077870",
+      "077873"
+     ],
+     "UGC": [
+      "GMZ850",
+      "GMZ853",
+      "GMZ870",
+      "GMZ873"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/GMZ850",
+     "https://api.weather.gov/zones/forecast/GMZ853",
+     "https://api.weather.gov/zones/forecast/GMZ870",
+     "https://api.weather.gov/zones/forecast/GMZ873"
+    ],
+    "references": [],
+    "sent": "2026-12-10T03:12:00-05:00",
+    "effective": "2026-12-10T03:12:00-05:00",
+    "onset": "2026-12-10T03:12:00-05:00",
+    "expires": "2026-12-10T04:00:00-05:00",
+    "ends": "2026-12-10T04:00:00-05:00",
+    "status": "Actual",
+    "messageType": "Alert",
+    "category": "Met",
+    "severity": "Severe",
+    "certainty": "Likely",
+    "urgency": "Immediate",
+    "event": "Special Marine Warning",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Tampa Bay Ruskin FL",
+    "headline": "Special Marine Warning issued December 10 at 3:12AM EST until December 10 at 4:00AM EST by NWS Tampa Bay Ruskin FL",
+    "description": "SMWTBW\n\nThe National Weather Service in Tampa Bay Ruskin has issued a\n\n* Special Marine Warning for...\nCoastal waters from Tarpon Springs to Suwannee River FL out 20\nNM...\nCoastal waters from Englewood to Tarpon Springs FL out 20 NM...\nWaters from Tarpon Springs to Suwannee River FL out 20 to 60 NM...\nWaters from Englewood to Tarpon Springs FL out 20 to 60 NM...\n\n* Until 400 AM EST.\n\n* At 312 AM EST, a severe thunderstorm capable of producing\nwaterspouts was located 20 NM west of Anclote Key, moving east at\n30 knots.\n\nHAZARD...Waterspouts and wind gusts to 34 knots.\n\nSOURCE...Radar indicated.\n\nIMPACT...Waterspouts can easily overturn boats and create locally\nhazardous seas. Small craft could be damaged in briefly\nhigher winds and suddenly higher waves.\n\n* Locations impacted include...\nAnclote Key, Honeymoon Island, Tarpon Springs and Port Richey.",
+    "instruction": "Move to safe harbor until hazardous weather passes.\n\nMove to safe harbor immediately as gusty winds and high waves are\nexpected.",
+    "response": "Avoid",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "SMWTBW"
+     ],
+     "WMOidentifier": [
+      "WHUS52 KTBW 100812"
+     ],
+     "eventMotionDescription": [
+      "2026-12-10T08:11:00-00:00...storm...257DEG...30KT...28.15,-83.24"
+     ],
+     "maxWindGust": [
+      "34 knots"
+     ],
+     "maxHailSize": [
+      "0.00"
+     ],
+     "waterspoutDetection": [
+      "POSSIBLE"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "EAS-ORG": [
+      "WXR"
+     ],
+     "VTEC": [
+      "/O.NEW.KTBW.MA.W.0240.261210T0812Z-261210T0900Z/"
+     ],
+     "eventEndingTime": [
+      "2026-12-10T04:00:00-05:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "SMW"
+     ],
+     "NationalWeatherService": [
+      "MAW"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.90c6019192dbd35ec0070f7760f860f025d82c53.001.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.90c6019192dbd35ec0070f7760f860f025d82c53.001.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.90c6019192dbd35ec0070f7760f860f025d82c53.001.1",
+    "areaDesc": "San Pablo Bay, Suisun Bay, the West Delta and  the San Francisco Bay north of the Bay Bridge",
+    "geocode": {
+     "SAME": [
+      "057530"
+     ],
+     "UGC": [
+      "PZZ530"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/PZZ530"
+    ],
+    "references": [],
+    "sent": "2026-12-10T00:06:00-08:00",
+    "effective": "2026-12-10T00:06:00-08:00",
+    "onset": "2026-12-10T00:06:00-08:00",
+    "expires": "2026-12-10T08:15:00-08:00",
+    "ends": "2026-12-10T12:00:00-08:00",
+    "status": "Actual",
+    "messageType": "Alert",
+    "category": "Met",
+    "severity": "Minor",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Dense Fog Advisory",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS San Francisco CA",
+    "headline": "Dense Fog Advisory issued December 10 at 12:06AM PST until December 10 at 12:00PM PST by NWS San Francisco CA",
+    "description": "* WHAT...For the Dense Fog Advisory, dense fog will reduce\nvisibility to 1/4 NM or less. For the Small Craft Advisory,\nnorthwest winds 15 to 25 kt and choppy waters expected.\n\n* WHERE...San Pablo Bay, Suisun Bay, the West Delta and the San\nFrancisco Bay north of the Bay Bridge.\n\n* WHEN...For the Dense Fog Advisory, until noon PST Thursday.\nFor the Small Craft Advisory, from 3 AM to 9 AM PST Friday.\n\n* IMPACTS...Conditions will be hazardous to small craft. Low\nvisibility will make navigation difficult.\n\n* ADDITIONAL DETAILS...Fog will be most dense in the West Delta.",
+    "instruction": "Inexperienced mariners, especially those operating smaller\nvessels, should avoid navigating in hazardous conditions.\n\nIf you must navigate, proceed with caution. Use proper fog\nsignals. Make sure all running lights are on. Remember to use\nyour radar and compass.",
+    "response": "Prepare",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "MWWMTR"
+     ],
+     "WMOidentifier": [
+      "WHUS76 KMTR 100806"
+     ],
+     "NWSheadline": [
+      "DENSE FOG ADVISORY IN EFFECT UNTIL NOON PST THURSDAY... ...SMALL CRAFT ADVISORY REMAINS IN EFFECT FROM 3 AM TO 9 AM PST FRIDAY"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "VTEC": [
+      "/O.NEW.KMTR.MF.Y.0011.261210T0806Z-261210T2000Z/"
+     ],
+     "eventEndingTime": [
+      "2026-12-10T12:00:00-08:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "NWS"
+     ],
+     "NationalWeatherService": [
+      "MFY"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.a7e38ffe8e55276dcfdfafc659200815eb1e7ee0.001.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.a7e38ffe8e55276dcfdfafc659200815eb1e7ee0.001.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.a7e38ffe8e55276dcfdfafc659200815eb1e7ee0.001.1",
+    "areaDesc": "Coastal Bay; Coastal Gulf",
+    "geocode": {
+     "SAME": [
+      "012005",
+      "012045"
+     ],
+     "UGC": [
+      "FLZ112",
+      "FLZ114"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/FLZ112",
+     "https://api.weather.gov/zones/forecast/FLZ114"
+    ],
+    "references": [],
+    "sent": "2026-12-10T03:00:00-05:00",
+    "effective": "2026-12-10T03:00:00-05:00",
+    "onset": "2026-12-10T03:00:00-05:00",
+    "expires": "2026-12-11T03:00:00-05:00",
+    "ends": "2026-12-11T19:00:00-05:00",
+    "status": "Actual",
+    "messageType": "Alert",
+    "category": "Met",
+    "severity": "Moderate",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Rip Current Statement",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Tallahassee FL",
+    "headline": "Rip Current Statement issued December 10 at 3:00AM EST until December 11 at 7:00PM EST by NWS Tallahassee FL",
+    "description": "* WHAT...Dangerous rip currents.\n\n* WHERE...Bay and Gulf County Beaches.\n\n* WHEN...Through Friday evening.\n\n* IMPACTS...Rip currents can sweep even the best swimmers away\nfrom shore into deeper water.",
+    "instruction": "Swim near a lifeguard. If caught in a rip current, relax and\nfloat. Don't swim against the current. If able, swim in a\ndirection following the shoreline. If unable to escape, face the\nshore and call or wave for help.",
+    "response": "Avoid",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "CFWTAE"
+     ],
+     "WMOidentifier": [
+      "WHUS42 KTAE 100800"
+     ],
+     "NWSheadline": [
+      "HIGH RIP CURRENT RISK IN EFFECT THROUGH FRIDAY EVENING"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "VTEC": [
+      "/O.NEW.KTAE.RP.S.0085.261210T0800Z-261212T0000Z/"
+     ],
+     "eventEndingTime": [
+      "2026-12-11T19:00:00-05:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "NWS"
+     ],
+     "NationalWeatherService": [
+      "RPS"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.c89e177926bf712de1738240b9cfca98756bdcdb.001.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.c89e177926bf712de1738240b9cfca98756bdcdb.001.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.c89e177926bf712de1738240b9cfca98756bdcdb.001.1",
+    "areaDesc": "Central Laramie Range and Southwest Platte County",
+    "geocode": {
+     "SAME": [
+      "056001",
+      "056021",
+      "056031"
+     ],
+     "UGC": [
+      "WYZ106"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/WYZ106"
+    ],
+    "references": [
+     {
+      "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.4a097edcf3cbf6ee43015a25befb491e73020745.002.1",
+      "identifier": "urn:oid:2.49.0.1.840.0.4a097edcf3cbf6ee43015a25befb491e73020745.002.1",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-12-09T13:41:00-07:00"
+     }
+    ],
+    "sent": "2026-12-10T00:59:00-07:00",
+    "effective": "2026-12-10T00:59:00-07:00",
+    "onset": "2026-12-10T00:59:00-07:00",
+    "expires": "2026-12-10T16:30:00-07:00",
+    "ends": "2026-12-11T08:00:00-07:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "category": "Met",
+    "severity": "Severe",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "High Wind Warning",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Cheyenne WY",
+    "headline": "High Wind Warning issued December 10 at 12:59AM MST until December 11 at 8:00AM MST by NWS Cheyenne WY",
+    "description": "* WHAT...West winds 25 to 40 mph with intermittent gusts up to 65\nmph.\n\n* WHERE...South Laramie Range and Foothills including the Interstate\n80 Summit between Cheyenne and Laramie, and Bordeaux area along\nInterstate 25 between Chugwater and Wheatland.\n\n* WHEN...Until 8 AM MST Friday.\n\n* IMPACTS...Mainly to transportation. Strong cross winds will be\nhazardous to light weight or high profile vehicles, including\ncampers and tractor trailers.\n\n* ADDITIONAL DETAILS...Expect occasional lulls lasting up to several\nhours through the event. Lulls are possible Thursday afternoon.",
+    "instruction": "A High Wind Warning means a hazardous high wind event is expected or\noccurring. Sustained wind speeds of at least 40 MPH or gusts of 58\nMPH or stronger can lead to property damage.",
+    "response": "Prepare",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "NPWCYS"
+     ],
+     "WMOidentifier": [
+      "WWUS75 KCYS 100759"
+     ],
+     "NWSheadline": [
+      "HIGH WIND WARNING REMAINS IN EFFECT UNTIL 8 AM MST FRIDAY"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "EAS-ORG": [
+      "WXR"
+     ],
+     "VTEC": [
+      "/O.CON.KCYS.HW.W.0046.000000T0000Z-261211T1500Z/"
+     ],
+     "eventEndingTime": [
+      "2026-12-11T08:00:00-07:00"
+     ],
+     "expiredReferences": [
+      "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.c72df368bf19d40430ffac27f8058a7f1c929712.002.1,2026-12-09T01:10:00-07:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.a4a554727ee619c437963ffa39b83d8fd3bc3886.001.1,2026-12-09T00:45:00-07:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.3d3a3d72ba0f23cc4d462e853461414d6f0a4647.003.1,2026-12-08T12:41:00-07:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.97f1f5b08388478f3c64dfc50177b4fb5b8da9eb.004.1,2026-12-08T00:58:00-07:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.e0c330d0b7ce0ca53dbf77512822e269b497f8cf.001.2,2026-12-07T12:53:00-07:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "HWW"
+     ],
+     "NationalWeatherService": [
+      "HWW"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.9e19d80768f31d5ef064b5aba8502b6826a304fc.001.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.9e19d80768f31d5ef064b5aba8502b6826a304fc.001.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.9e19d80768f31d5ef064b5aba8502b6826a304fc.001.1",
+    "areaDesc": "Mason, WA",
+    "geocode": {
+     "SAME": [
+      "053045"
+     ],
+     "UGC": [
+      "WAC045"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/county/WAC045"
+    ],
+    "references": [
+     {
+      "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.8c21a3c3ab3c347b8d7f2d34bb3be133ed92a8ca.001.1",
+      "identifier": "urn:oid:2.49.0.1.840.0.8c21a3c3ab3c347b8d7f2d34bb3be133ed92a8ca.001.1",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-12-09T15:36:00-08:00"
+     }
+    ],
+    "sent": "2026-12-09T23:38:00-08:00",
+    "effective": "2026-12-09T23:38:00-08:00",
+    "onset": "2026-12-09T23:38:00-08:00",
+    "expires": "2026-12-10T08:00:00-08:00",
+    "ends": "2026-12-11T14:40:00-08:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "category": "Met",
+    "severity": "Severe",
+    "certainty": "Observed",
+    "urgency": "Immediate",
+    "event": "Flood Warning",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Seattle WA",
+    "headline": "Flood Warning issued December 9 at 11:38PM PST until December 11 at 2:40PM PST by NWS Seattle WA",
+    "description": "...The Flood Warning continues for the following rivers in\nWashington...\n\nSkokomish River At Potlatch affecting Mason County.\n\n.Heavy rainfall over the Olympic Peninsula has caused the Skokomish\nRiver to rise rapidly. While rain will briefly cease overnight,\nanother round of rain Thursday will likely keep the river in flood\nstage into Friday.\n\n* WHAT...Minor flooding is occurring and minor flooding is forecast.\n\n* WHERE...Skokomish River at Potlatch.\n\n* WHEN...Until Friday afternoon.\n\n* IMPACTS...At 16.5 feet, the Skokomish River will cause widespread\nflooding of pasture lands, with water flowing quickly over West\nBourgault Road and Skokomish Valley Road.\n\n* ADDITIONAL DETAILS...\n- At 10:30 PM PST Wednesday the stage was 16.8 feet.\n- Recent Activity...The maximum river stage in the 24 hours ending\nat 10:30 PM PST Wednesday was 16.8 feet.\n- Forecast...The river will oscillate above flood stage with a\nmaximum value of 17.0 feet tomorrow afternoon. It will fall below\nflood stage early Friday morning.\n- http://www.weather.gov/safety/flood",
+    "instruction": "Turn around, don't drown when encountering flooded roads. Most flood\ndeaths occur in vehicles.\n\nMotorists should not attempt to drive around barricades or drive cars\nthrough flooded areas.\n\nFlooding is occurring or is imminent. Most flood related deaths occur\nin automobiles. Do not attempt to cross water covered bridges, dips,\nor low water crossings. Never try to cross a flowing stream, even a\nsmall one, on foot. To escape rising water find another route over\nhigher ground.\n\nAdditional information is available at www.weather.gov.\n\nThe next statement will be issued Thursday morning at 800 AM PST.",
+    "response": "Avoid",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "FLSSEW"
+     ],
+     "WMOidentifier": [
+      "WGUS86 KSEW 100738"
+     ],
+     "NWSheadline": [
+      "FLOOD WARNING NOW IN EFFECT UNTIL FRIDAY AFTERNOON"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "EAS-ORG": [
+      "WXR"
+     ],
+     "VTEC": [
+      "/O.EXT.KSEW.FL.W.0041.000000T0000Z-261211T2240Z/"
+     ],
+     "eventEndingTime": [
+      "2026-12-11T14:40:00-08:00"
+     ],
+     "expiredReferences": [
+      "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.fb39104c78a1fad3cfb73b54d3385fd12170aed5.001.1,2026-12-09T11:23:00-08:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "FLS"
+     ],
+     "NationalWeatherService": [
+      "FLW"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.7504b2ede0888f40b34996a0e7b6a2ecc9153882.001.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.7504b2ede0888f40b34996a0e7b6a2ecc9153882.001.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.7504b2ede0888f40b34996a0e7b6a2ecc9153882.001.1",
+    "areaDesc": "Montgomery; Bath; Rowan; Estill; Powell; Menifee; Rockcastle; Jackson; Pulaski; Laurel; Wayne; McCreary; Whitley; Knox; Bell; Harlan; Elliott; Morgan; Johnson; Wolfe; Magoffin; Floyd; Lee; Breathitt; Knott; Owsley; Perry; Clay; Leslie",
+    "geocode": {
+     "SAME": [
+      "021173",
+      "021011",
+      "021205",
+      "021065",
+      "021197",
+      "021165",
+      "021203",
+      "021109",
+      "021199",
+      "021125",
+      "021231",
+      "021147",
+      "021235",
+      "021121",
+      "021013",
+      "021095",
+      "021063",
+      "021175",
+      "021115",
+      "021237",
+      "021153",
+      "021071",
+      "021129",
+      "021025",
+      "021119",
+      "021189",
+      "021193",
+      "021051",
+      "021131"
+     ],
+     "UGC": [
+      "KYZ050",
+      "KYZ051",
+      "KYZ052",
+      "KYZ058",
+      "KYZ059",
+      "KYZ060",
+      "KYZ068",
+      "KYZ069",
+      "KYZ079",
+      "KYZ080",
+      "KYZ083",
+      "KYZ084",
+      "KYZ085",
+      "KYZ086",
+      "KYZ087",
+      "KYZ088",
+      "KYZ104",
+      "KYZ106",
+      "KYZ107",
+      "KYZ108",
+      "KYZ109",
+      "KYZ110",
+      "KYZ111",
+      "KYZ112",
+      "KYZ113",
+      "KYZ114",
+      "KYZ115",
+      "KYZ116",
+      "KYZ117"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/KYZ050",
+     "https://api.weather.gov/zones/forecast/KYZ051",
+     "https://api.weather.gov/zones/forecast/KYZ052",
+     "https://api.weather.gov/zones/forecast/KYZ058",
+     "https://api.weather.gov/zones/forecast/KYZ059",
+     "https://api.weather.gov/zones/forecast/KYZ060",
+     "https://api.weather.gov/zones/forecast/KYZ068",
+     "https://api.weather.gov/zones/forecast/KYZ069",
+     "https://api.weather.gov/zones/forecast/KYZ079",
+     "https://api.weather.gov/zones/forecast/KYZ080",
+     "https://api.weather.gov/zones/forecast/KYZ083",
+     "https://api.weather.gov/zones/forecast/KYZ084",
+     "https://api.weather.gov/zones/forecast/KYZ085",
+     "https://api.weather.gov/zones/forecast/KYZ086",
+     "https://api.weather.gov/zones/forecast/KYZ087",
+     "https://api.weather.gov/zones/forecast/KYZ088",
+     "https://api.weather.gov/zones/forecast/KYZ104",
+     "https://api.weather.gov/zones/forecast/KYZ106",
+     "https://api.weather.gov/zones/forecast/KYZ107",
+     "https://api.weather.gov/zones/forecast/KYZ108",
+     "https://api.weather.gov/zones/forecast/KYZ109",
+     "https://api.weather.gov/zones/forecast/KYZ110",
+     "https://api.weather.gov/zones/forecast/KYZ111",
+     "https://api.weather.gov/zones/forecast/KYZ112",
+     "https://api.weather.gov/zones/forecast/KYZ113",
+     "https://api.weather.gov/zones/forecast/KYZ114",
+     "https://api.weather.gov/zones/forecast/KYZ115",
+     "https://api.weather.gov/zones/forecast/KYZ116",
+     "https://api.weather.gov/zones/forecast/KYZ117"
+    ],
+    "references": [],
+    "sent": "2026-12-10T02:15:00-05:00",
+    "effective": "2026-12-10T02:15:00-05:00",
+    "onset": "2026-12-10T02:15:00-05:00",
+    "expires": "2026-12-10T05:00:00-05:00",
+    "ends": null,
+    "status": "Actual",
+    "messageType": "Alert",
+    "category": "Met",
+    "severity": "Moderate",
+    "certainty": "Observed",
+    "urgency": "Expected",
+    "event": "Special Weather Statement",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Jackson KY",
+    "headline": "Special Weather Statement issued December 10 at 2:15AM EST by NWS Jackson KY",
+    "description": "Fog will continue to develop in valley locations especially along\nrivers, larger creeks, and lakes and linger through the morning\ncommute. This fog will likely lift and dissipate within 2 to 3 hours\nafter sunrise. Until then, fog will be dense in some locations,\nreducing visibilities to below one quarter of a mile.",
+    "instruction": "If traveling this morning, use low beam headlights and allow extra\ntravel time to reach your destination.",
+    "response": "Execute",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "SPSJKL"
+     ],
+     "WMOidentifier": [
+      "WWUS83 KJKL 100715"
+     ],
+     "NWSheadline": [
+      "AREAS OF DENSE VALLEY FOG EARLY THIS MORNING"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "EAS-ORG": [
+      "WXR"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "SPS"
+     ],
+     "NationalWeatherService": [
+      "SPS"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.ccd1b232c4b4858108bd3c34eaf20e2a0360bcf3.001.2",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.ccd1b232c4b4858108bd3c34eaf20e2a0360bcf3.001.2",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.ccd1b232c4b4858108bd3c34eaf20e2a0360bcf3.001.2",
+    "areaDesc": "Waters from Surf City NC to Little River Inlet SC from 20 to 60 NM; Waters from Little River Inlet SC to South Santee River SC from 20 to 60 NM",
+    "geocode": {
+     "SAME": [
+      "075280",
+      "075284"
+     ],
+     "UGC": [
+      "AMZ280",
+      "AMZ284"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/AMZ280",
+     "https://api.weather.gov/zones/forecast/AMZ284"
+    ],
+    "references": [],
+    "sent": "2026-12-10T02:01:00-05:00",
+    "effective": "2026-12-10T02:01:00-05:00",
+    "onset": "2026-12-10T21:00:00-05:00",
+    "expires": "2026-12-10T14:00:00-05:00",
+    "ends": "2026-12-11T13:00:00-05:00",
+    "status": "Actual",
+    "messageType": "Alert",
+    "category": "Met",
+    "severity": "Moderate",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Gale Warning",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Wilmington NC",
+    "headline": "Gale Warning issued December 10 at 2:01AM EST until December 11 at 1:00PM EST by NWS Wilmington NC",
+    "description": "* WHAT...West winds 25 to 35 kt with gusts up to 40 kt and seas\n6 to 9 ft expected.\n\n* WHERE...Waters from Surf City NC to South Santee River SC from\n20 to 60 NM.\n\n* WHEN...From 9 PM this evening to 1 PM EST Friday.\n\n* IMPACTS...Strong winds will cause hazardous seas which could\ncapsize or damage vessels and reduce visibility.",
+    "instruction": "Mariners should alter plans to avoid these hazardous conditions.\nRemain in port, seek safe harbor, alter course, and/or secure the\nvessel for hazardous conditions.",
+    "response": "Avoid",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "MWWILM"
+     ],
+     "WMOidentifier": [
+      "WHUS72 KILM 100701"
+     ],
+     "NWSheadline": [
+      "GALE WARNING IN EFFECT FROM 9 PM THIS EVENING TO 1 PM EST FRIDAY"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "VTEC": [
+      "/O.NEW.KILM.GL.W.0019.261211T0200Z-261211T1800Z/"
+     ],
+     "eventEndingTime": [
+      "2026-12-11T13:00:00-05:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "NWS"
+     ],
+     "NationalWeatherService": [
+      "GLW"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.da60f462174564c4a3e721243d107b21b50bd0a5.001.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.da60f462174564c4a3e721243d107b21b50bd0a5.001.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.da60f462174564c4a3e721243d107b21b50bd0a5.001.1",
+    "areaDesc": "Western Chelan County",
+    "geocode": {
+     "SAME": [
+      "053007"
+     ],
+     "UGC": [
+      "WAZ048"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/WAZ048"
+    ],
+    "references": [
+     {
+      "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.d5d05c1e37e1188f53777626df9b73e0a7ed2375.001.3",
+      "identifier": "urn:oid:2.49.0.1.840.0.d5d05c1e37e1188f53777626df9b73e0a7ed2375.001.3",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-12-09T09:51:00-08:00"
+     }
+    ],
+    "sent": "2026-12-09T22:55:00-08:00",
+    "effective": "2026-12-09T22:55:00-08:00",
+    "onset": "2026-12-10T13:00:00-08:00",
+    "expires": "2026-12-10T16:00:00-08:00",
+    "ends": "2026-12-11T22:00:00-08:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "category": "Met",
+    "severity": "Severe",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Winter Storm Warning",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Spokane WA",
+    "headline": "Winter Storm Warning issued December 9 at 10:55PM PST until December 11 at 10:00PM PST by NWS Spokane WA",
+    "description": "* WHAT...Heavy snow expected. Total snow accumulations between 10 and\n20 inches. Winds gusting as high as 30 mph.\n\n* WHERE...Stehekin, Holden Village, and Stevens Pass.\n\n* WHEN...From 1 PM Thursday to 10 PM PST Friday.\n\n* IMPACTS...Travel could be very difficult to impossible.\n\n* ADDITIONAL DETAILS...There is a 50% chance of 1 inch per hour\nsnowfall rates and 20% chance of 2 inch per hour snowfall rates\nThursday night into early Friday morning at Stevens Pass.",
+    "instruction": "If you must travel, keep an extra flashlight, food, and water in your\nvehicle in case of an emergency. For the latest travel information in\nWashington, go to https://wsdot.wa.gov/travel",
+    "response": "Prepare",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "WSWOTX"
+     ],
+     "WMOidentifier": [
+      "WWUS46 KOTX 100655"
+     ],
+     "NWSheadline": [
+      "WINTER STORM WARNING REMAINS IN EFFECT FROM 1 PM THURSDAY TO 10 PM PST FRIDAY"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "EAS-ORG": [
+      "WXR"
+     ],
+     "VTEC": [
+      "/O.CON.KOTX.WS.W.0007.261210T2100Z-261212T0600Z/"
+     ],
+     "eventEndingTime": [
+      "2026-12-11T22:00:00-08:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "WSW"
+     ],
+     "NationalWeatherService": [
+      "WSW"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.ef6c41a7189933be132d5cb295e08fa3221efa16.001.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.ef6c41a7189933be132d5cb295e08fa3221efa16.001.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.ef6c41a7189933be132d5cb295e08fa3221efa16.001.1",
+    "areaDesc": "Livingston Area; Beartooth Foothills",
+    "geocode": {
+     "SAME": [
+      "030067",
+      "030095",
+      "030097"
+     ],
+     "UGC": [
+      "MTZ065",
+      "MTZ066"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/MTZ065",
+     "https://api.weather.gov/zones/forecast/MTZ066"
+    ],
+    "references": [
+     {
+      "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.67be93485c87eed5a5c5d24eceff1a3e693ef5d4.001.1",
+      "identifier": "urn:oid:2.49.0.1.840.0.67be93485c87eed5a5c5d24eceff1a3e693ef5d4.001.1",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-12-09T10:20:00-07:00"
+     }
+    ],
+    "sent": "2026-12-09T23:54:00-07:00",
+    "effective": "2026-12-09T23:54:00-07:00",
+    "onset": "2026-12-09T23:54:00-07:00",
+    "expires": "2026-12-11T00:00:00-07:00",
+    "ends": "2026-12-11T08:00:00-07:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "category": "Met",
+    "severity": "Moderate",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Wind Advisory",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Billings MT",
+    "headline": "Wind Advisory issued December 9 at 11:54PM MST until December 11 at 8:00AM MST by NWS Billings MT",
+    "description": "* WHAT...Southwest winds gusting up to 65 mph expected.\n\n* WHERE...Beartooth Foothills and Livingston Area.\n\n* WHEN...Until 8 AM MST Friday.\n\n* IMPACTS...Strong crosswinds will make travel difficult along\nInterstate 90 from Livingston to Big Timber and roads along the\nBeartooth Foothills.",
+    "instruction": "Winds this strong can make driving difficult, especially for high\nprofile vehicles. Use extra caution and consider postponing travel\nuntil winds subside, or take an alternate route.",
+    "response": "Execute",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "NPWBYZ"
+     ],
+     "WMOidentifier": [
+      "WWUS75 KBYZ 100654"
+     ],
+     "NWSheadline": [
+      "WIND ADVISORY NOW IN EFFECT UNTIL 8 AM MST FRIDAY"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "VTEC": [
+      "/O.EXT.KBYZ.WI.Y.0020.000000T0000Z-261211T1500Z/"
+     ],
+     "eventEndingTime": [
+      "2026-12-11T08:00:00-07:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "NWS"
+     ],
+     "NationalWeatherService": [
+      "WIY"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.ef6c41a7189933be132d5cb295e08fa3221efa16.002.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.ef6c41a7189933be132d5cb295e08fa3221efa16.002.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.ef6c41a7189933be132d5cb295e08fa3221efa16.002.1",
+    "areaDesc": "Judith Gap; Northern Sweet Grass; Melville Foothills; Southern Wheatland",
+    "geocode": {
+     "SAME": [
+      "030037",
+      "030107",
+      "030097"
+     ],
+     "UGC": [
+      "MTZ063",
+      "MTZ141",
+      "MTZ172",
+      "MTZ228"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/MTZ063",
+     "https://api.weather.gov/zones/forecast/MTZ141",
+     "https://api.weather.gov/zones/forecast/MTZ172",
+     "https://api.weather.gov/zones/forecast/MTZ228"
+    ],
+    "references": [
+     {
+      "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.67be93485c87eed5a5c5d24eceff1a3e693ef5d4.002.1",
+      "identifier": "urn:oid:2.49.0.1.840.0.67be93485c87eed5a5c5d24eceff1a3e693ef5d4.002.1",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-12-09T10:20:00-07:00"
+     }
+    ],
+    "sent": "2026-12-09T23:54:00-07:00",
+    "effective": "2026-12-09T23:54:00-07:00",
+    "onset": "2026-12-11T05:00:00-07:00",
+    "expires": "2026-12-11T00:00:00-07:00",
+    "ends": "2026-12-11T17:00:00-07:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "category": "Met",
+    "severity": "Severe",
+    "certainty": "Possible",
+    "urgency": "Future",
+    "event": "High Wind Watch",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Billings MT",
+    "headline": "High Wind Watch issued December 9 at 11:54PM MST until December 11 at 5:00PM MST by NWS Billings MT",
+    "description": "* WHAT...West winds gusting up to 60 mph possible.\n\n* WHERE...Judith Gap, Southern Wheatland, Melville Foothills, and\nNorthern Sweet Grass.\n\n* WHEN...From late Thursday night through Friday afternoon.\n\n* IMPACTS...Strong crosswinds could make travel difficult along\nHighway 191 from Big Timber to Harlowton and Judith Gap.",
+    "instruction": "Monitor the latest forecast for updates.",
+    "response": "Prepare",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "NPWBYZ"
+     ],
+     "WMOidentifier": [
+      "WWUS75 KBYZ 100654"
+     ],
+     "NWSheadline": [
+      "HIGH WIND WATCH REMAINS IN EFFECT FROM LATE THURSDAY NIGHT THROUGH FRIDAY AFTERNOON"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "EAS-ORG": [
+      "WXR"
+     ],
+     "VTEC": [
+      "/O.CON.KBYZ.HW.A.0016.261211T1200Z-261212T0000Z/"
+     ],
+     "eventEndingTime": [
+      "2026-12-11T17:00:00-07:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "HWA"
+     ],
+     "NationalWeatherService": [
+      "HWA"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.9b6f209e4466a8dd33b4571b3a3c4be6329bd823.001.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.9b6f209e4466a8dd33b4571b3a3c4be6329bd823.001.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.9b6f209e4466a8dd33b4571b3a3c4be6329bd823.001.1",
+    "areaDesc": "Eastern Putnam",
+    "geocode": {
+     "SAME": [
+      "012107"
+     ],
+     "UGC": [
+      "FLZ137"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/FLZ137"
+    ],
+    "references": [
+     {
+      "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.8345d07b1b8cf22f0cf064a178c63da4c3487b93.001.1",
+      "identifier": "urn:oid:2.49.0.1.840.0.8345d07b1b8cf22f0cf064a178c63da4c3487b93.001.1",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-12-09T12:19:00-05:00"
+     },
+     {
+      "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.c563c88e07edc32f5bb712d6d90316da61920da3.001.1",
+      "identifier": "urn:oid:2.49.0.1.840.0.c563c88e07edc32f5bb712d6d90316da61920da3.001.1",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-12-09T01:33:00-05:00"
+     }
+    ],
+    "sent": "2026-12-10T01:38:00-05:00",
+    "effective": "2026-12-10T01:38:00-05:00",
+    "onset": "2026-12-10T01:38:00-05:00",
+    "expires": "2026-12-10T09:45:00-05:00",
+    "ends": "2026-12-11T19:00:00-05:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "category": "Met",
+    "severity": "Minor",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Coastal Flood Advisory",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Jacksonville FL",
+    "headline": "Coastal Flood Advisory issued December 10 at 1:38AM EST until December 11 at 7:00PM EST by NWS Jacksonville FL",
+    "description": "* WHAT...Minor coastal flooding.\n\n* WHERE...Eastern Putnam County.\n\n* WHEN...Until 7 PM EST Friday.\n\n* IMPACTS...Flooding of lots, parks, and roads with only\nisolated road closures expected.",
+    "instruction": "If travel is required, allow extra time as some roads may be\nclosed. Do not drive around barricades or through water of\nunknown depth. Take the necessary actions to protect flood-prone\nproperty.",
+    "response": "Monitor",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "CFWJAX"
+     ],
+     "WMOidentifier": [
+      "WHUS42 KJAX 100638"
+     ],
+     "NWSheadline": [
+      "COASTAL FLOOD ADVISORY NOW IN EFFECT UNTIL 7 PM EST FRIDAY"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "VTEC": [
+      "/O.EXT.KJAX.CF.Y.0014.000000T0000Z-261212T0000Z/"
+     ],
+     "eventEndingTime": [
+      "2026-12-11T19:00:00-05:00"
+     ],
+     "expiredReferences": [
+      "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.f5520cc7b7fd76645298f44c48b8b08b98411966.001.1,2026-12-08T01:27:00-05:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.4991c171553e530192817e8d12ce51a25f34372e.001.1,2026-12-07T01:42:00-05:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.9ebe0a113f7a77bf9b68a1941b356908151526cb.001.1,2026-12-06T00:43:00-05:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.9fe7c0c49382407e9053cdadff790a9a8b87033b.001.1,2026-12-05T11:36:00-05:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.875c607cd6116c348a52e7d7125fd497818d8c92.002.1,2026-12-05T03:56:00-05:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.75967008038bf8762dedeadbdedf061005110898.001.1,2026-12-04T01:50:00-05:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.32fd73030dcf93205e667f92f19d4238141e6064.001.1,2026-12-03T02:05:00-05:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.07190e0da65ee956d61e6568d22d10df37de3e38.001.1,2026-12-02T01:01:00-05:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.519c1da4315f358de5342b70cd28add059973819.001.1,2026-11-30T23:07:00-05:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.a63e502a17ed6881d1d793a763c54122280930a4.001.1,2026-11-30T03:39:00-05:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.8994e9bea478b980574d77380d5dfe5700a95a55.001.2,2026-11-29T13:26:00-05:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "NWS"
+     ],
+     "NationalWeatherService": [
+      "CFY"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.59f058601f62e00a131434b2032edf298572d210.001.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.59f058601f62e00a131434b2032edf298572d210.001.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.59f058601f62e00a131434b2032edf298572d210.001.1",
+    "areaDesc": "Inland Berkeley",
+    "geocode": {
+     "SAME": [
+      "045015"
+     ],
+     "UGC": [
+      "SCZ045"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/SCZ045"
+    ],
+    "references": [],
+    "sent": "2026-12-10T01:12:00-05:00",
+    "effective": "2026-12-10T01:12:00-05:00",
+    "onset": "2026-12-10T19:00:00-05:00",
+    "expires": "2026-12-10T09:15:00-05:00",
+    "ends": "2026-12-11T13:00:00-05:00",
+    "status": "Actual",
+    "messageType": "Alert",
+    "category": "Met",
+    "severity": "Moderate",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Lake Wind Advisory",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Charleston SC",
+    "headline": "Lake Wind Advisory issued December 10 at 1:12AM EST until December 11 at 1:00PM EST by NWS Charleston SC",
+    "description": "* WHAT...West winds 15 to 25 knots with gusts up to 30 knots and\nwaves 2 to 3 feet expected on Lake Moultrie.\n\n* WHERE...Lake Moultrie.\n\n* WHEN...From 7 PM this evening to 1 PM EST Friday.\n\n* IMPACTS...Strong winds and rough waves on Lake Moultrie will create\nhazardous conditions for small craft.",
+    "instruction": "Boaters on Lake Moultrie should use extra caution since strong winds\nand rough waves can overturn small craft.",
+    "response": "Execute",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "NPWCHS"
+     ],
+     "WMOidentifier": [
+      "WWUS72 KCHS 100612"
+     ],
+     "NWSheadline": [
+      "LAKE WIND ADVISORY IN EFFECT FROM 7 PM THIS EVENING TO 1 PM EST FRIDAY ON LAKE MOULTRIE"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "VTEC": [
+      "/O.NEW.KCHS.LW.Y.0024.261211T0000Z-261211T1800Z/"
+     ],
+     "eventEndingTime": [
+      "2026-12-11T13:00:00-05:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "NWS"
+     ],
+     "NationalWeatherService": [
+      "LWY"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.8eff40b2a204fb1a3070e89373bf862c802849d9.002.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.8eff40b2a204fb1a3070e89373bf862c802849d9.002.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.8eff40b2a204fb1a3070e89373bf862c802849d9.002.1",
+    "areaDesc": "San Francisco; Coastal North Bay Including Point Reyes National Seashore; San Francisco Peninsula Coast; Northern Monterey Bay; Southern Monterey Bay and Big Sur Coast",
+    "geocode": {
+     "SAME": [
+      "006075",
+      "006041",
+      "006097",
+      "006081",
+      "006087",
+      "006053"
+     ],
+     "UGC": [
+      "CAZ006",
+      "CAZ505",
+      "CAZ509",
+      "CAZ529",
+      "CAZ530"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/CAZ006",
+     "https://api.weather.gov/zones/forecast/CAZ505",
+     "https://api.weather.gov/zones/forecast/CAZ509",
+     "https://api.weather.gov/zones/forecast/CAZ529",
+     "https://api.weather.gov/zones/forecast/CAZ530"
+    ],
+    "references": [
+     {
+      "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.b122bae1f8b813f36bb2bf8bf3b71c8540dce463.001.2",
+      "identifier": "urn:oid:2.49.0.1.840.0.b122bae1f8b813f36bb2bf8bf3b71c8540dce463.001.2",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-12-09T13:39:00-08:00"
+     },
+     {
+      "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.b122bae1f8b813f36bb2bf8bf3b71c8540dce463.004.1",
+      "identifier": "urn:oid:2.49.0.1.840.0.b122bae1f8b813f36bb2bf8bf3b71c8540dce463.004.1",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-12-09T13:39:00-08:00"
+     }
+    ],
+    "sent": "2026-12-09T21:48:00-08:00",
+    "effective": "2026-12-09T21:48:00-08:00",
+    "onset": "2026-12-09T21:48:00-08:00",
+    "expires": "2026-12-10T14:00:00-08:00",
+    "ends": "2026-12-12T21:00:00-08:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "category": "Met",
+    "severity": "Moderate",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Beach Hazards Statement",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS San Francisco CA",
+    "headline": "Beach Hazards Statement issued December 9 at 9:48PM PST until December 12 at 9:00PM PST by NWS San Francisco CA",
+    "description": "* WHAT...An increased risk for sneaker waves and strong rip\ncurrents with breaking waves of 15 to 20 ft expected.\n\n* WHERE...Pacific Coast beaches.\n\n* WHEN...Through Saturday evening.\n\n* IMPACTS...Waves can sweep across the shoreline without\nwarning, pulling people into the sea from beaches, jetties,\nand rocks.",
+    "instruction": "Stay off of jetties, piers, rocks, and other waterside\ninfrastructure. Remain out of the water to avoid hazardous surf\nand NEVER turn your back on the ocean. Monitor local weather,\nsurf and tide forecasts at www.weather.gov/mtr.",
+    "response": "Avoid",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "CFWMTR"
+     ],
+     "WMOidentifier": [
+      "WHUS46 KMTR 100548"
+     ],
+     "NWSheadline": [
+      "BEACH HAZARDS STATEMENT REMAINS IN EFFECT THROUGH SATURDAY EVENING"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "VTEC": [
+      "/O.CON.KMTR.BH.S.0029.000000T0000Z-261213T0500Z/"
+     ],
+     "eventEndingTime": [
+      "2026-12-12T21:00:00-08:00"
+     ],
+     "expiredReferences": [
+      "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.d6780b85ea83352668d08e4316aa66367d3b5e08.004.1,2026-12-08T13:05:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.d6780b85ea83352668d08e4316aa66367d3b5e08.001.2,2026-12-08T13:05:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.6fd761c71533d35f4744b4aef3c0d47c1aa8aba2.002.2,2026-12-07T21:53:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.6fd761c71533d35f4744b4aef3c0d47c1aa8aba2.001.2,2026-12-07T21:53:00-08:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "NWS"
+     ],
+     "NationalWeatherService": [
+      "BHS"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.215f32dd8e8b37125c43af2297b623cf7c6a5f25.001.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.215f32dd8e8b37125c43af2297b623cf7c6a5f25.001.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.215f32dd8e8b37125c43af2297b623cf7c6a5f25.001.1",
+    "areaDesc": "Sabine Lake",
+    "geocode": {
+     "SAME": [
+      "077430"
+     ],
+     "UGC": [
+      "GMZ430"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/GMZ430"
+    ],
+    "references": [],
+    "sent": "2026-12-09T23:25:00-06:00",
+    "effective": "2026-12-09T23:25:00-06:00",
+    "onset": "2026-12-10T00:00:00-06:00",
+    "expires": "2026-12-10T12:00:00-06:00",
+    "ends": "2026-12-10T12:00:00-06:00",
+    "status": "Actual",
+    "messageType": "Alert",
+    "category": "Met",
+    "severity": "Minor",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Low Water Advisory",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Lake Charles LA",
+    "headline": "Low Water Advisory issued December 9 at 11:25PM CST until December 10 at 12:00PM CST by NWS Lake Charles LA",
+    "description": "* WHAT...Abnormally low water levels expected.\n\n* WHERE...Sabine Lake.\n\n* WHEN...Until noon CST Thursday.\n\n* IMPACTS...Below normal water levels -1.0 ft below MLLW will\nresult in hazardous navigating conditions.",
+    "instruction": "Mariners should navigate shallow waters with extreme caution due\nto below normal water levels.",
+    "response": "Avoid",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "MWWLCH"
+     ],
+     "WMOidentifier": [
+      "WHUS74 KLCH 100525"
+     ],
+     "NWSheadline": [
+      "LOW WATER ADVISORY IN EFFECT UNTIL NOON CST THURSDAY"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "VTEC": [
+      "/O.NEW.KLCH.LO.Y.0027.261210T0600Z-261210T1800Z/"
+     ],
+     "eventEndingTime": [
+      "2026-12-10T12:00:00-06:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "NWS"
+     ],
+     "NationalWeatherService": [
+      "LOY"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.b43eb7d37826bdc727a14ee0fd3eaff8996391c4.002.3",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.b43eb7d37826bdc727a14ee0fd3eaff8996391c4.002.3",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.b43eb7d37826bdc727a14ee0fd3eaff8996391c4.002.3",
+    "areaDesc": "East Entrance U.S. Waters Strait Of Juan De Fuca",
+    "geocode": {
+     "SAME": [
+      "057132"
+     ],
+     "UGC": [
+      "PZZ132"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/PZZ132"
+    ],
+    "references": [
+     {
+      "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.83a566d03221dbdb7510c57406b9023734dcda3e.004.3",
+      "identifier": "urn:oid:2.49.0.1.840.0.83a566d03221dbdb7510c57406b9023734dcda3e.004.3",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-12-09T13:35:00-08:00"
+     }
+    ],
+    "sent": "2026-12-09T21:07:00-08:00",
+    "effective": "2026-12-09T21:07:00-08:00",
+    "onset": "2026-12-10T10:00:00-08:00",
+    "expires": "2026-12-10T05:15:00-08:00",
+    "ends": "2026-12-10T19:00:00-08:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "category": "Met",
+    "severity": "Moderate",
+    "certainty": "Possible",
+    "urgency": "Future",
+    "event": "Gale Watch",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Seattle WA",
+    "headline": "Gale Watch issued December 9 at 9:07PM PST until December 10 at 7:00PM PST by NWS Seattle WA",
+    "description": "* WHAT...For the Small Craft Advisory, southeast winds 20 to 30\nkt. For the Gale Warning, south winds 25 to 35 kt. For the\nGale Watch, west winds 25 to 35 kt possible.\n\n* WHERE...East Entrance U. S. Waters Strait Of Juan De Fuca.\n\n* WHEN...For the Small Craft Advisory, until 10 PM PST this\nevening. For the Gale Warning, until 10 AM PST Thursday. For\nthe Gale Watch, from Thursday morning through Thursday evening.\n\n* IMPACTS...Strong winds will cause hazardous seas which could\ncapsize or damage vessels and reduce visibility.",
+    "instruction": "A Gale Warning means winds of 34 to 47 knots are imminent or\noccurring. Operating a vessel in gale conditions requires\nexperience and properly equipped vessels. It is highly\nrecommended that mariners without the proper experience seek safe\nharbor prior to the onset of gale conditions.",
+    "response": "Prepare",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "MWWSEW"
+     ],
+     "WMOidentifier": [
+      "WHUS76 KSEW 100507"
+     ],
+     "NWSheadline": [
+      "SMALL CRAFT ADVISORY REMAINS IN EFFECT UNTIL 10 PM PST THIS EVENING... ...GALE WARNING REMAINS IN EFFECT UNTIL 10 AM PST THURSDAY... ...GALE WATCH REMAINS IN EFFECT FROM THURSDAY MORNING THROUGH THURSDAY EVENING"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "VTEC": [
+      "/O.CON.KSEW.GL.A.0031.261210T1800Z-261211T0300Z/"
+     ],
+     "eventEndingTime": [
+      "2026-12-10T19:00:00-08:00"
+     ],
+     "expiredReferences": [
+      "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.8cb5d01c0eda885aecf7e780dc9d3cdaea9d7efe.004.3,2026-12-09T08:12:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.d18d5fc0e390a3293f96ba99197c1964bc6fb22d.001.3,2026-12-09T04:09:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.7973adba117068c62dba811707a7bba1073c51bc.001.4,2026-12-09T03:11:00-08:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "NWS"
+     ],
+     "NationalWeatherService": [
+      "GLA"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.02e6058d9c1f33e3c97c97d9875a2fcfd2ee8f7a.001.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.02e6058d9c1f33e3c97c97d9875a2fcfd2ee8f7a.001.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.02e6058d9c1f33e3c97c97d9875a2fcfd2ee8f7a.001.1",
+    "areaDesc": "Kosrae; Pohnpei",
+    "geocode": {
+     "SAME": [
+      "064005",
+      "064040"
+     ],
+     "UGC": [
+      "FMZ001",
+      "FMZ013"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/FMZ001",
+     "https://api.weather.gov/zones/forecast/FMZ013"
+    ],
+    "references": [
+     {
+      "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.1213b38bb9788f4915d0f3230941d154d8f07efe.001.1",
+      "identifier": "urn:oid:2.49.0.1.840.0.1213b38bb9788f4915d0f3230941d154d8f07efe.001.1",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-12-10T02:49:00+10:00"
+     }
+    ],
+    "sent": "2026-12-10T14:44:00+10:00",
+    "effective": "2026-12-10T14:44:00+10:00",
+    "onset": "2026-12-10T14:44:00+10:00",
+    "expires": "2026-12-11T06:00:00+10:00",
+    "ends": "2026-12-12T15:00:00+10:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "category": "Met",
+    "severity": "Minor",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "High Surf Advisory",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Tiyan GU",
+    "headline": "High Surf Advisory issued December 10 at 2:44PM ChST until December 12 at 3:00PM ChST by NWS Tiyan GU",
+    "description": "* WHAT...Hazardous surf of 7 to 10 feet.\n\n* WHERE...North facing reefs of Pohnpei, north and east facing\nreefs of Kosrae.\n\n* WHEN...Until 3 PM ChST Saturday.\n\n* IMPACTS...Dangerous swimming and surfing conditions and\nlocalized beach erosion.\n\n* ADDITIONAL DETAILS...After a brief drop in surf heights tonight,\nelevated trade-wind swell and long-period north swell will continue\nto produce hazardous surf conditions along north facing reefs of\nPohnpei and north and east-facing reefs of Kosrae Friday onwards,\nnow expected through at least Saturday afternoon.",
+    "instruction": "Inexperienced swimmers should remain out of the water due to\ndangerous surf conditions.",
+    "response": "Avoid",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "CFWPQ1"
+     ],
+     "WMOidentifier": [
+      "WHPQ41 PGUM 100444"
+     ],
+     "NWSheadline": [
+      "HIGH SURF ADVISORY NOW IN EFFECT UNTIL 3 PM CHST SATURDAY"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "VTEC": [
+      "/O.EXT.PGUM.SU.Y.0070.000000T0000Z-261212T0500Z/"
+     ],
+     "eventEndingTime": [
+      "2026-12-12T15:00:00+10:00"
+     ],
+     "expiredReferences": [
+      "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.0855ccb320894802412bc95b33024ad293f8aa12.001.1,2026-12-09T14:43:00+10:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.811afcfdbdb690d853e81c6ec630e367a8c692cb.001.1,2026-12-09T02:48:00+10:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.4edc22a9d5caa5f578910572865e41545b30d5f5.001.1,2026-12-08T14:50:00+10:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.8d711be07a3e6568fda0eb21a77bed582180d194.001.1,2026-12-08T03:12:00+10:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.5eec2d13b4c43ddb921f52073d85c2ec78b85bff.001.1,2026-12-07T15:12:00+10:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "NWS"
+     ],
+     "NationalWeatherService": [
+      "SUY"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.1a4f6bd966c1a0771c9514293ac4a365a7056063.001.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.1a4f6bd966c1a0771c9514293ac4a365a7056063.001.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.1a4f6bd966c1a0771c9514293ac4a365a7056063.001.1",
+    "areaDesc": "Decatur, TN; Hardin, TN",
+    "geocode": {
+     "SAME": [
+      "047039",
+      "047071"
+     ],
+     "UGC": [
+      "TNC039",
+      "TNC071"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/county/TNC039",
+     "https://api.weather.gov/zones/county/TNC071"
+    ],
+    "references": [
+     {
+      "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.9ce6d5af418cc2aa410d06a306d69fd5b006db7f.001.1",
+      "identifier": "urn:oid:2.49.0.1.840.0.9ce6d5af418cc2aa410d06a306d69fd5b006db7f.001.1",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-12-09T11:00:00-06:00"
+     }
+    ],
+    "sent": "2026-12-09T19:38:00-06:00",
+    "effective": "2026-12-09T19:38:00-06:00",
+    "onset": "2026-12-09T19:38:00-06:00",
+    "expires": "2026-12-10T07:45:00-06:00",
+    "ends": "2026-12-13T18:00:00-06:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "category": "Met",
+    "severity": "Minor",
+    "certainty": "Observed",
+    "urgency": "Expected",
+    "event": "Flood Advisory",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Memphis TN",
+    "headline": "Flood Advisory issued December 9 at 7:38PM CST until December 13 at 6:00PM CST by NWS Memphis TN",
+    "description": "...The Flood Advisory is extended for the following rivers in\nTennessee...\n\nTennessee River at Savannah\n\nFor the Tennessee River...including Pickwick Dam, Savannah, Saltillo,\nPerryville, Johnsonville...elevated river levels are forecast.\n\n* WHAT...Flooding caused by excessive rainfall continues.\n\n* WHERE...Tennessee River at Savannah.\n\n* WHEN...Until Sunday evening.\n\n* IMPACTS...At 366.0 feet, Campsites along Towboat Lane are flooding.\n\n* ADDITIONAL DETAILS...\n- At 7:15 PM CST Wednesday the stage was 365.3 feet.\n- Forecast...The river is expected to rise to a crest of 366.1 feet\nearly tomorrow afternoon.\n- Action stage is 365.0 feet.\n- Flood stage is 370.0 feet.\n- http://www.weather.gov/safety/flood",
+    "instruction": "If you encounter a flooded roadway, turn around and find an\nalternative route.\n\nAdditional information is available at weather.gov/memphis.\n\nThe next statement will be issued as conditions warrant.",
+    "response": "Avoid",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "FLSMEG"
+     ],
+     "WMOidentifier": [
+      "WGUS84 KMEG 100138"
+     ],
+     "NWSheadline": [
+      "FLOOD ADVISORY NOW IN EFFECT UNTIL SUNDAY EVENING"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "VTEC": [
+      "/O.EXT.KMEG.FL.Y.0004.000000T0000Z-261214T0000Z/"
+     ],
+     "eventEndingTime": [
+      "2026-12-13T18:00:00-06:00"
+     ],
+     "expiredReferences": [
+      "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.5eff03d3ead893e0e7898972d41c1a395e1a313c.001.1,2026-12-08T19:34:00-06:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.6cfea7efeb577f19c6436d8c22ac8b929817b828.001.1,2026-12-08T13:23:00-06:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.adbd645a7c3c4f21966f831871ab0a9e6b8a2f9d.001.1,2026-12-07T19:30:00-06:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.97eabf3bb8a57216d28297efa9b83cf97c4012c5.001.1,2026-12-07T12:59:00-06:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "NWS"
+     ],
+     "NationalWeatherService": [
+      "FLY"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.ea41aa7cde299f422277f00b4de9157c209b259b.007.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.ea41aa7cde299f422277f00b4de9157c209b259b.007.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.ea41aa7cde299f422277f00b4de9157c209b259b.007.1",
+    "areaDesc": "Wales to Cape Espenberg out to 15 NM",
+    "geocode": {
+     "SAME": [
+      "058807"
+     ],
+     "UGC": [
+      "PKZ807"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/PKZ807"
+    ],
+    "references": [],
+    "sent": "2026-12-09T15:49:00-09:00",
+    "effective": "2026-12-09T15:49:00-09:00",
+    "onset": "2026-12-09T15:00:00-09:00",
+    "expires": "2026-12-10T06:00:00-09:00",
+    "ends": "2026-12-10T17:00:00-09:00",
+    "status": "Actual",
+    "messageType": "Alert",
+    "category": "Met",
+    "severity": "Severe",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Heavy Freezing Spray Warning",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Fairbanks AK",
+    "headline": "Heavy Freezing Spray Warning issued December 9 at 3:49PM AKST until December 10 at 5:00PM AKST by NWS Fairbanks AK",
+    "description": "Northwestern Alaska Coastal Waters out 100 NM\n\nWind forecasts reflect the predominant speed and direction\nexpected. Sea forecasts represent the average of the highest one-\nthird of the combined wind-wave and swell height.\n\n.TONIGHT...NW winds 25 kt. Seas 6 ft. Blowing snow. Extreme\nfreezing spray.\n.THU...NW winds 20 kt. Seas 5 ft. Heavy freezing spray.\n.THU NIGHT...E winds 20 kt. Seas 5 ft. Heavy freezing spray.\n.FRI...NE winds 25 kt. Seas 5 ft. Extreme freezing spray.\n.FRI NIGHT...NE winds 30 kt. Seas 6 ft. Extreme freezing spray.\n.SAT...N winds 30 kt. Seas 8 ft. Extreme freezing spray.\n.SAT NIGHT...N winds 30 kt. Seas 10 ft. Extreme freezing spray.\n.SUN...N winds 30 kt. Seas 11 ft.\n.MON...N winds 30 kt. Seas 10 ft.",
+    "instruction": null,
+    "response": "Avoid",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "CWFWCZ"
+     ],
+     "WMOidentifier": [
+      "FZAK52 PAFG 100049"
+     ],
+     "NWSheadline": [
+      "HEAVY FREEZING SPRAY WARNING IN EFFECT THROUGH THURSDAY AFTERNOON... ...SMALL CRAFT ADVISORY IN EFFECT THROUGH THIS EVENING"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "VTEC": [
+      "/O.NEW.PAFG.UP.W.4716.261210T0000Z-261211T0200Z/"
+     ],
+     "eventEndingTime": [
+      "2026-12-10T17:00:00-09:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "NWS"
+     ],
+     "NationalWeatherService": [
+      "UPW"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.860d3163b23a349a870faf76b4c3db606e3ad112.027.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.860d3163b23a349a870faf76b4c3db606e3ad112.027.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.860d3163b23a349a870faf76b4c3db606e3ad112.027.1",
+    "areaDesc": "Adak to Kiska Pacific Side",
+    "geocode": {
+     "SAME": [
+      "058785"
+     ],
+     "UGC": [
+      "PKZ785"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/PKZ785"
+    ],
+    "references": [],
+    "sent": "2026-12-09T15:26:00-09:00",
+    "effective": "2026-12-09T14:53:00-09:00",
+    "onset": "2026-12-09T14:00:00-09:00",
+    "expires": "2026-12-10T03:45:00-09:00",
+    "ends": "2026-12-10T17:00:00-09:00",
+    "status": "Actual",
+    "messageType": "Alert",
+    "category": "Met",
+    "severity": "Severe",
+    "certainty": "Observed",
+    "urgency": "Immediate",
+    "event": "Storm Warning",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Anchorage AK",
+    "headline": "Storm Warning issued December 9 at 2:53PM AKST until December 10 at 5:00PM AKST by NWS Anchorage AK",
+    "description": "Coastal Waters Forecast for Southwest Alaska+Bristol Bay+The\nAlaska Peninsula Waters and the Aleutian Islands up to 100 nm out.\n\nWind forecasts reflect the predominant speed and direction\nexpected. Sea forecasts represent an average of the highest\none-third of the combined wind wave and swell height.\n\n.TONIGHT...SE wind 55 kt. Gusts to 70 kt. Seas 20 ft building to 36\nft after midnight. Rain and snow.\n.THU...W wind 55 kt. Gusts to 70 kt. Seas 37 ft subsiding to 27 ft\nin the afternoon.\n.THU NIGHT...W wind 40 kt. Seas 21 ft.\n.FRI...NW wind 35 kt. Seas 22 ft.\n.FRI NIGHT...NW wind 30 kt. Seas 20 ft.\n.SAT...N wind 15 kt. Seas 14 ft.\n.SUN...E wind 15 kt. Seas 18 ft.\n.MON...N wind 20 kt. Seas 18 ft.",
+    "instruction": null,
+    "response": "Avoid",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "CWFALU"
+     ],
+     "WMOidentifier": [
+      "FZAK52 PAFC 100026 AAA"
+     ],
+     "NWSheadline": [
+      "STORM WARNING THROUGH THURSDAY"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "VTEC": [
+      "/O.NEW.PAFC.SR.W.1475.261209T2300Z-261211T0200Z/"
+     ],
+     "eventEndingTime": [
+      "2026-12-10T17:00:00-09:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "NWS"
+     ],
+     "NationalWeatherService": [
+      "SRW"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.40d6f34935e69601ca8f9dce33a4079424ba9aa9.001.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.40d6f34935e69601ca8f9dce33a4079424ba9aa9.001.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.40d6f34935e69601ca8f9dce33a4079424ba9aa9.001.1",
+    "areaDesc": "Coastal waters from Pt. St. George to Cape Mendocino CA out 10 nm; Waters from Pt. St. George to Cape Mendocino CA from 10 to 60 nm",
+    "geocode": {
+     "SAME": [
+      "057450",
+      "057470"
+     ],
+     "UGC": [
+      "PZZ450",
+      "PZZ470"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/PZZ450",
+     "https://api.weather.gov/zones/forecast/PZZ470"
+    ],
+    "references": [],
+    "sent": "2026-12-09T14:24:00-08:00",
+    "effective": "2026-12-09T14:24:00-08:00",
+    "onset": "2026-12-09T14:24:00-08:00",
+    "expires": "2026-12-10T17:00:00-08:00",
+    "ends": null,
+    "status": "Actual",
+    "messageType": "Alert",
+    "category": "Met",
+    "severity": "Minor",
+    "certainty": "Observed",
+    "urgency": "Expected",
+    "event": "Marine Weather Statement",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Eureka CA",
+    "headline": "Marine Weather Statement issued December 9 at 2:24PM PST by NWS Eureka CA",
+    "description": "A strong cold front will quickly sweep by the area during the day\nThursday. A brief period of southerly gale force winds is expected\nalong the front in the northern waters. Gale conditions will most\nlikely last less than 6 hours with little time to build steep short\nperiod seas.",
+    "instruction": null,
+    "response": "Monitor",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "MWSEKA"
+     ],
+     "WMOidentifier": [
+      "FZUS76 KEKA 092224"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "NWS"
+     ],
+     "NationalWeatherService": [
+      "MWS"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.5ae2381318da17ef2814272f9d26ffe0000cd41a.002.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.5ae2381318da17ef2814272f9d26ffe0000cd41a.002.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.5ae2381318da17ef2814272f9d26ffe0000cd41a.002.1",
+    "areaDesc": "Yukon Delta Coast; Lower Yukon River",
+    "geocode": {
+     "SAME": [
+      "002158"
+     ],
+     "UGC": [
+      "AKZ825",
+      "AKZ826"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/AKZ825",
+     "https://api.weather.gov/zones/forecast/AKZ826"
+    ],
+    "references": [],
+    "sent": "2026-12-09T12:57:00-09:00",
+    "effective": "2026-12-09T12:57:00-09:00",
+    "onset": "2026-12-11T00:00:00-09:00",
+    "expires": "2026-12-10T05:00:00-09:00",
+    "ends": "2026-12-12T09:00:00-09:00",
+    "status": "Actual",
+    "messageType": "Alert",
+    "category": "Met",
+    "severity": "Severe",
+    "certainty": "Possible",
+    "urgency": "Future",
+    "event": "Winter Storm Watch",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Fairbanks AK",
+    "headline": "Winter Storm Watch issued December 9 at 12:57PM AKST until December 12 at 9:00AM AKST by NWS Fairbanks AK",
+    "description": "* WHAT...Snow and blowing snow possible. Total snow accumulations of\n3 to 5 inches possible. Winds could gust as high as 45 mph.\nVisibilities could be as low as 1/4 mile with periods of whiteout\nconditions possible.\n\n* WHERE...Lower Yukon River and Yukon Delta Coast.\n\n* WHEN...From late Thursday night through Saturday morning.\n\n* IMPACTS...Travel could be very difficult.\n\n* ADDITIONAL DETAILS...The strongest winds will occur as the frontal\nboundary moves through the region Thursday night. The winds will\nbegin to subside Friday afternoon, but snow will continue\nthroughout Friday night.",
+    "instruction": "Monitor the latest forecasts for updates on this situation.",
+    "response": "Prepare",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "WSWWCZ"
+     ],
+     "WMOidentifier": [
+      "WWAK42 PAFG 092157"
+     ],
+     "NWSheadline": [
+      "WINTER STORM WATCH IN EFFECT FROM LATE THURSDAY NIGHT THROUGH SATURDAY MORNING"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "EAS-ORG": [
+      "WXR"
+     ],
+     "VTEC": [
+      "/O.NEW.PAFG.WS.A.0038.261211T0900Z-261212T1800Z/"
+     ],
+     "eventEndingTime": [
+      "2026-12-12T09:00:00-09:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "WSA"
+     ],
+     "NationalWeatherService": [
+      "WSA"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.3ae36f597b0d2e9c85efa77e3110316e961264e6.003.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.3ae36f597b0d2e9c85efa77e3110316e961264e6.003.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.3ae36f597b0d2e9c85efa77e3110316e961264e6.003.1",
+    "areaDesc": "Coastal waters from Cape Falcon to Cape Foulweather OR out 10 nm; Coastal waters from Cape Foulweather to Florence OR out 10 nm; Waters from Cape Falcon to Cape Foulweather OR from 10 to 60 nm; Waters from Cape Foulweather to Florence OR from 10 to 60 nm",
+    "geocode": {
+     "SAME": [
+      "057252",
+      "057253",
+      "057272",
+      "057273"
+     ],
+     "UGC": [
+      "PZZ252",
+      "PZZ253",
+      "PZZ272",
+      "PZZ273"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/PZZ252",
+     "https://api.weather.gov/zones/forecast/PZZ253",
+     "https://api.weather.gov/zones/forecast/PZZ272",
+     "https://api.weather.gov/zones/forecast/PZZ273"
+    ],
+    "references": [
+     {
+      "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.972fb4752e2f00c3277f8691564eab9d390b984a.001.1",
+      "identifier": "urn:oid:2.49.0.1.840.0.972fb4752e2f00c3277f8691564eab9d390b984a.001.1",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-12-09T00:32:00-08:00"
+     },
+     {
+      "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.972fb4752e2f00c3277f8691564eab9d390b984a.003.1",
+      "identifier": "urn:oid:2.49.0.1.840.0.972fb4752e2f00c3277f8691564eab9d390b984a.003.1",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-12-09T00:32:00-08:00"
+     }
+    ],
+    "sent": "2026-12-09T10:58:00-08:00",
+    "effective": "2026-12-09T10:58:00-08:00",
+    "onset": "2026-12-09T10:58:00-08:00",
+    "expires": "2026-12-10T03:00:00-08:00",
+    "ends": "2026-12-10T01:00:00-08:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "category": "Met",
+    "severity": "Moderate",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Hazardous Seas Warning",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Portland OR",
+    "headline": "Hazardous Seas Warning issued December 9 at 10:58AM PST until December 10 at 1:00AM PST by NWS Portland OR",
+    "description": "* WHAT...For the Hazardous Seas Warning, very steep and hazardous\nseas 12 to 16 ft at 17 seconds and southwest winds 20 to 25 kt\nwith gusts up to 30 kt. For the Gale Warning, seas 15 to 19 ft\nat 15 seconds and southwest winds 25 to 35 kt with gusts up to\n40 kt expected.\n\n* WHERE...Coastal waters from Cape Falcon to Cape Foulweather OR\nout 10 NM, Coastal waters from Cape Foulweather to Florence OR\nout 10 NM, Waters from Cape Falcon to Cape Foulweather OR from\n10 to 60 NM and Waters from Cape Foulweather to Florence OR\nfrom 10 to 60 NM.\n\n* WHEN...Hazardous Seas Warning, until 1 AM PST Thursday. Gale\nWarning, from 1 AM to 1 PM PST Thursday.\n\n* IMPACTS...Strong winds will cause hazardous seas which could\ncapsize or damage vessels and reduce visibility.",
+    "instruction": "A Gale Warning means winds of 34 to 47 knots are imminent or\noccurring. Operating a vessel in gale conditions requires\nexperience and properly equipped vessels. It is highly\nrecommended that mariners without the proper experience seek safe\nharbor prior to the onset of gale conditions.",
+    "response": "Avoid",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "MWWPQR"
+     ],
+     "WMOidentifier": [
+      "WHUS76 KPQR 091858"
+     ],
+     "NWSheadline": [
+      "HAZARDOUS SEAS WARNING NOW IN EFFECT UNTIL 1 AM PST THURSDAY... ...GALE WARNING NOW IN EFFECT FROM 1 AM TO 1 PM PST THURSDAY"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "VTEC": [
+      "/O.EXT.KPQR.SE.W.0026.000000T0000Z-261210T0900Z/"
+     ],
+     "eventEndingTime": [
+      "2026-12-10T01:00:00-08:00"
+     ],
+     "expiredReferences": [
+      "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.81a8c2c730ac6a31c9c9acc2bad0c924648c1408.002.1,2026-12-08T12:47:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.81a8c2c730ac6a31c9c9acc2bad0c924648c1408.001.2,2026-12-08T12:47:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.c70fd270f73b1664f5914da1d9d88276abed99a5.003.2,2026-12-08T04:10:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.c70fd270f73b1664f5914da1d9d88276abed99a5.001.2,2026-12-08T04:10:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.3c06e5fc620f2df39f90a91010b9da4c1694e737.003.2,2026-12-08T00:18:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.3c06e5fc620f2df39f90a91010b9da4c1694e737.001.2,2026-12-08T00:18:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.46e29d5557a29725c4c31e5f9ed87ddb7c9bd467.002.2,2026-12-07T12:47:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.46e29d5557a29725c4c31e5f9ed87ddb7c9bd467.001.2,2026-12-07T12:47:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.103c6608abcd83db7d713d869862fca1a334be8a.002.2,2026-12-07T05:52:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.d3f9ec39be87d2c1cd850d49a0640684b8bf40f6.002.2,2026-12-07T00:35:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.ffde14f75efe6e76f580aceeaaa6f94857431302.001.2,2026-12-07T00:14:00-08:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "NWS"
+     ],
+     "NationalWeatherService": [
+      "SEW"
+     ]
+    }
+   }
+  }
+ ],
+ "title": "Current watches, warnings, and advisories",
+ "updated": "2026-12-10T08:22:08+00:00"
+}

@@ -1,0 +1,172 @@
+package homedashboard.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import homedashboard.HomeApi
+import homedashboard.Units
+import java.time.Duration
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.math.roundToInt
+
+/** What the host (the desktop window, or another app embedding the UI) provides. */
+interface DashboardPlatform {
+    fun openUrl(url: String)
+    /** PNG/JPEG/GIF bytes -> bitmap (desktop: Skia; Android: BitmapFactory). */
+    fun decodeImage(bytes: ByteArray): ImageBitmap?
+    /** Optional: e.g. toggle full-screen. Default: just the config flag. */
+    fun onKioskChanged(on: Boolean) {}
+}
+
+object Fmt {
+    fun temp(v: Double?, unit: Boolean = false, u: Units = Units()) = v?.let { "${it.roundToInt()}°" + if (unit) u.tempLabel.drop(1) else "" } ?: "–"
+    fun wind(v: Double?, u: Units) = v?.let { "${it.roundToInt()} ${u.windLabel}" } ?: "–"
+    fun windNum(v: Double?) = v?.roundToInt()?.toString() ?: "–"
+    fun precip(v: Double?, u: Units): String = v?.let {
+        if (u.precipitation == "mm") "%.1f mm".format(Locale.US, it) else "%.2f in".format(Locale.US, it)
+    } ?: "–"
+    fun pct(v: Int?) = v?.let { "$it%" } ?: "–"
+
+    private val cache = ConcurrentHashMap<String, DateTimeFormatter>()
+    fun pattern(p: String): DateTimeFormatter = cache.getOrPut(p) { DateTimeFormatter.ofPattern(p, Locale.US) }
+    fun time(t: Instant?, zone: ZoneId, h24: Boolean = false) = t?.let { pattern(if (h24) "HH:mm" else "h:mm a").withZone(zone).format(it) } ?: "–"
+    fun hour(t: Instant, zone: ZoneId, h24: Boolean = false) = pattern(if (h24) "HH" else "h a").withZone(zone).format(t)
+    fun dayTime(t: Instant?, zone: ZoneId, h24: Boolean = false) = t?.let { pattern(if (h24) "EEE d MMM HH:mm" else "EEE MMM d, h:mm a").withZone(zone).format(it) } ?: "–"
+
+    fun ago(t: Instant?, now: Instant): String {
+        if (t == null) return ""
+        val s = Duration.between(t, now).seconds
+        return when {
+            s < 0 -> "upcoming"
+            s < 60 -> "just now"
+            s < 3600 -> "${s / 60} min ago"
+            s < 86400 -> "${s / 3600} h ago"
+            else -> "${s / 86400} d ago"
+        }
+    }
+}
+
+@Composable
+fun Card(modifier: Modifier = Modifier, pad: Dp = 16.dp, border: Color? = null, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+    val p = LocalPalette.current
+    val shape = RoundedCornerShape(14.dp)
+    var m = modifier.background(p.panel, shape)
+    if (border != null) m = m.border(2.dp, border, shape)
+    if (onClick != null) m = m.clickable(onClick = onClick)
+    Column(m.padding(pad), content = content)
+}
+
+@Composable
+fun SectionTitle(text: String, modifier: Modifier = Modifier) {
+    Text(text, style = MaterialTheme.typography.titleMedium, color = LocalPalette.current.dim, modifier = modifier.padding(bottom = 6.dp))
+}
+
+@Composable
+fun Chip(text: String, bg: Color, fg: Color, modifier: Modifier = Modifier) {
+    Text(text, color = fg, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold,
+        modifier = modifier.background(bg, RoundedCornerShape(8.dp)).padding(horizontal = 8.dp, vertical = 3.dp))
+}
+
+@Composable
+fun LabelValue(label: String, value: String, modifier: Modifier = Modifier, valueColor: Color = LocalPalette.current.text) {
+    Column(modifier) {
+        Text(label, style = MaterialTheme.typography.bodySmall)
+        Text(value, style = MaterialTheme.typography.titleMedium, color = valueColor)
+    }
+}
+
+@Composable
+fun LoadState(loading: Boolean, error: String?, updated: Instant?, now: Instant, modifier: Modifier = Modifier) {
+    val p = LocalPalette.current
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (loading) CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
+        if (error != null) Text("⚠ $error", style = MaterialTheme.typography.bodySmall, color = p.watch, maxLines = 2)
+        else if (updated != null) Text("Updated ${Fmt.ago(updated, now)}", style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+/** Ticks every [periodMs]; drives the clock and "x min ago" texts. */
+@Composable
+fun rememberNow(clock: () -> Instant, periodMs: Long = 1000): Instant {
+    var now by remember { mutableStateOf(clock()) }
+    LaunchedEffect(periodMs) {
+        while (true) {
+            now = clock()
+            delay(periodMs - (System.currentTimeMillis() % periodMs))
+        }
+    }
+    return now
+}
+
+/** In-memory image cache (NHC graphics change every few hours; [bucket] forces a periodic refetch). */
+object RemoteImages {
+    private val cache = ConcurrentHashMap<String, ImageBitmap>()
+    private val failed = ConcurrentHashMap<String, String>()
+
+    @Composable
+    fun load(url: String, api: HomeApi, platform: DashboardPlatform, bucket: Long = System.currentTimeMillis() / 1_800_000): Pair<ImageBitmap?, String?> {
+        val key = "$bucket|$url"
+        val state = produceState<Pair<ImageBitmap?, String?>>(cache[key]?.let { it to null } ?: (null to failed[key]), key) {
+            if (cache[key] != null) return@produceState
+            value = withContext(Dispatchers.IO) {
+                try {
+                    val img = platform.decodeImage(api.bytes(url)) ?: error("not an image")
+                    cache.keys.removeIf { it.endsWith("|$url") }
+                    cache[key] = img
+                    img to null
+                } catch (e: Exception) {
+                    val msg = e.message ?: "failed"
+                    failed[key] = msg
+                    null to msg
+                }
+            }
+        }
+        return state.value
+    }
+}
+
+@Composable
+fun RemoteImage(url: String, api: HomeApi, platform: DashboardPlatform, desc: String, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
+    val (img, err) = RemoteImages.load(url, api, platform)
+    val p = LocalPalette.current
+    Box(modifier.let { if (onClick != null) it.clickable(onClick = onClick) else it }, contentAlignment = Alignment.Center) {
+        when {
+            img != null -> androidx.compose.foundation.Image(img, desc, Modifier.fillMaxWidth(), contentScale = androidx.compose.ui.layout.ContentScale.FillWidth)
+            err != null -> Text("$desc unavailable ($err)", style = MaterialTheme.typography.bodySmall, color = p.faint, modifier = Modifier.padding(24.dp))
+            else -> CircularProgressIndicator(Modifier.padding(24.dp).size(28.dp))
+        }
+    }
+}

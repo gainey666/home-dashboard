@@ -1,0 +1,92 @@
+package homedashboard
+
+import java.time.Instant
+
+data class Alert(
+    val id: String,
+    val event: String,
+    val headline: String,
+    val nwsHeadline: String,
+    val severity: String,
+    val certainty: String,
+    val urgency: String,
+    val areaDesc: String,
+    val description: String,
+    val instruction: String,
+    val sent: Instant?,
+    val onset: Instant?,
+    val ends: Instant?,
+    val sender: String,
+    val url: String,
+) {
+    val level: AlertLevel get() = AlertLevel.of(event)
+    val hazard: Hazard get() = Hazard.of(event)
+}
+
+/** Banner order + colour: warnings > watches > advisories > statements/other. */
+enum class AlertLevel(val label: String) {
+    WARNING("Warning"), WATCH("Watch"), ADVISORY("Advisory"), STATEMENT("Statement"), OTHER("Alert");
+
+    companion object {
+        fun of(event: String): AlertLevel {
+            val e = event.lowercase()
+            return when {
+                e.endsWith("warning") || e.contains("emergency") -> WARNING
+                e.endsWith("watch") -> WATCH
+                e.endsWith("advisory") -> ADVISORY
+                e.endsWith("statement") || e.endsWith("outlook") || e.endsWith("message") -> STATEMENT
+                else -> OTHER
+            }
+        }
+    }
+}
+
+/** Hazards the owner wants highlighted (hurricane area). */
+enum class Hazard(val label: String) {
+    TROPICAL("Tropical"), SURGE("Storm surge"), TORNADO("Tornado"), FLOOD("Flood"), WIND("Wind"), OTHER("");
+
+    companion object {
+        fun of(event: String): Hazard {
+            val e = event.lowercase()
+            return when {
+                "storm surge" in e -> SURGE
+                "hurricane" in e || "tropical" in e || "typhoon" in e -> TROPICAL
+                "tornado" in e -> TORNADO
+                "flood" in e -> FLOOD
+                "extreme wind" in e || "high wind" in e -> WIND
+                else -> OTHER
+            }
+        }
+    }
+}
+
+object AlertSort {
+    private val SEVERITY = listOf("extreme", "severe", "moderate", "minor", "unknown")
+
+    /** Life-safety first within a level (subset of NWS's own event priority list). */
+    private val EVENT_PRIORITY = listOf(
+        "tsunami warning", "tornado emergency", "flash flood emergency", "extreme wind warning", "tornado warning",
+        "storm surge warning", "hurricane warning", "flash flood warning", "typhoon warning", "severe thunderstorm warning",
+        "tropical storm warning", "flood warning", "high wind warning",
+        "storm surge watch", "hurricane watch", "tornado watch", "flash flood watch", "tropical storm watch",
+        "severe thunderstorm watch", "flood watch",
+    )
+
+    private fun eventRank(e: String): Int = EVENT_PRIORITY.indexOf(e.lowercase()).let { if (it < 0) EVENT_PRIORITY.size else it }
+    private fun sevRank(s: String): Int = SEVERITY.indexOf(s.lowercase()).let { if (it < 0) SEVERITY.size else it }
+
+    val comparator: Comparator<Alert> = compareBy<Alert> { it.level.ordinal }
+        .thenBy { eventRank(it.event) }
+        .thenBy { sevRank(it.severity) }
+        .thenBy { it.onset ?: Instant.MAX }
+        .thenBy { it.id }
+
+    fun sort(alerts: List<Alert>): List<Alert> = alerts.sortedWith(comparator)
+
+    /** Same event re-issued for several zones/segments shows once (keeps the first after sorting). */
+    fun dedupe(alerts: List<Alert>): List<Alert> = sort(alerts).distinctBy { it.event to it.headline }
+
+    /** Warnings not notified before (by id). */
+    fun newWarnings(alerts: List<Alert>, seen: Set<String>): List<Alert> =
+        alerts.filter { it.level == AlertLevel.WARNING && it.id !in seen }
+}

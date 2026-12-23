@@ -1,0 +1,164 @@
+package homedashboard.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
+import homedashboard.DashboardController
+import homedashboard.Place
+
+enum class Tab(val label: String) {
+    HOME("Home"), HOURLY("Hourly"), DAILY("10-day"), TROPICS("Tropics"), ALERTS("Alerts"), NEWS("News"), PREP("Prep list"), SETTINGS("Settings")
+}
+
+/** UI-only state the host may drive (e.g. start on a tab, or screenshot automation). */
+@Stable
+class DashboardUiState(initial: Tab = Tab.HOME) {
+    var tab by mutableStateOf(initial)
+    var expandedAlert by mutableStateOf<String?>(null)
+    var newsFeed by mutableStateOf<String?>(null)
+}
+
+/**
+ * The whole dashboard. Embeddable: give it a controller (core), a platform (URL opening, image decoding) and
+ * optionally a composable for the appliances slot on the status screen.
+ */
+@Composable
+fun HomeDashboard(
+    ctl: DashboardController,
+    platform: DashboardPlatform,
+    state: DashboardUiState = remember { DashboardUiState() },
+    applianceSlot: (@Composable () -> Unit)? = null,
+) {
+    val p = LocalPalette.current
+    val cfg by ctl.config.collectAsState()
+    val alerts by ctl.alerts.collectAsState()
+    val now = rememberNow(ctl::now)
+    Column(Modifier.fillMaxSize().background(p.bg)) {
+        // ---- tab bar
+        Row(Modifier.fillMaxWidth().background(p.panel).padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            for (t in Tab.entries) {
+                val sel = state.tab == t
+                val n = if (t == Tab.ALERTS) alerts.value?.size ?: 0 else 0
+                val label = if (n > 0) "${t.label} ($n)" else t.label
+                val top = alerts.value?.firstOrNull()
+                val fg = when {
+                    t == Tab.ALERTS && top != null -> p.levelColor(top.level).let { if (top.level == homedashboard.AlertLevel.ADVISORY && !p.dark) p.watch else it }
+                    sel -> p.accent
+                    else -> p.dim
+                }
+                Text(label, color = fg, style = MaterialTheme.typography.titleMedium, fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
+                    modifier = Modifier.clickable { state.tab = t }
+                        .background(if (sel) p.panel2 else p.panel, RoundedCornerShape(10.dp)).padding(horizontal = 14.dp, vertical = 8.dp))
+            }
+            Spacer(Modifier.weight(1f))
+            Text(cfg.location.name.ifBlank { "No location set" }, style = MaterialTheme.typography.bodyMedium, color = p.dim, maxLines = 1,
+                modifier = Modifier.widthIn(max = 360.dp).padding(end = 12.dp))
+            TextButton(onClick = { ctl.refreshAll() }) { Text("⟳ Refresh") }
+            TextButton(onClick = {
+                val k = !cfg.kiosk
+                ctl.updateConfig(cfg.copy(kiosk = k)); platform.onKioskChanged(k)
+            }) { Text(if (cfg.kiosk) "⤡ Exit kiosk" else "⤢ Kiosk") }
+        }
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            val needsLocation = !cfg.location.isSet && state.tab in setOf(Tab.HOME, Tab.HOURLY, Tab.DAILY, Tab.ALERTS)
+            if (needsLocation) FirstRunPrompt(ctl)
+            else when (state.tab) {
+                Tab.HOME -> StatusScreen(ctl, state, now, applianceSlot)
+                Tab.HOURLY -> HourlyTab(ctl, now)
+                Tab.DAILY -> DailyTab(ctl, now)
+                Tab.TROPICS -> TropicsTab(ctl, platform, now)
+                Tab.ALERTS -> AlertsTab(ctl, platform, state, now)
+                Tab.NEWS -> NewsTab(ctl, platform, state, now)
+                Tab.PREP -> PrepTab(ctl)
+                Tab.SETTINGS -> SettingsTab(ctl, platform)
+            }
+        }
+    }
+}
+
+/** First run: location is empty on purpose - the owner picks it; nothing is guessed. */
+@Composable
+fun FirstRunPrompt(ctl: DashboardController) {
+    val p = LocalPalette.current
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Card(Modifier.width(720.dp), pad = 28.dp, border = p.accent) {
+            Text("Set your home location", style = MaterialTheme.typography.headlineMedium)
+            Spacer(Modifier.height(8.dp))
+            Text("Search a city or US ZIP code. Only the coordinates you pick are sent to the forecast services " +
+                "(Open-Meteo, National Weather Service). No account, no API key, no tracking.", style = MaterialTheme.typography.bodyMedium, color = p.dim)
+            Spacer(Modifier.height(16.dp))
+            LocationSearch(ctl)
+        }
+    }
+}
+
+@Composable
+fun LocationSearch(ctl: DashboardController, onPicked: () -> Unit = {}) {
+    val p = LocalPalette.current
+    val scope = rememberCoroutineScope()
+    var q by remember { mutableStateOf("") }
+    var results by remember { mutableStateOf<List<Place>>(emptyList()) }
+    var msg by remember { mutableStateOf<String?>(null) }
+    fun search() {
+        if (q.isBlank()) return
+        msg = "Searching…"
+        scope.launch {
+            try {
+                results = ctl.geocode(q)
+                msg = if (results.isEmpty()) "Nothing found for \"$q\"" else null
+            } catch (e: Exception) { msg = "Search failed: ${e.message}" }
+        }
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        OutlinedTextField(q, { q = it }, singleLine = true, label = { Text("City or ZIP") }, modifier = Modifier.weight(1f)
+            .onPreviewKeyEvent { if (it.key == Key.Enter || it.key == Key.NumPadEnter) { if (it.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) search(); true } else false })
+        Spacer(Modifier.width(10.dp))
+        Button(onClick = ::search) { Text("Search") }
+    }
+    msg?.let { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp)) }
+    if (results.isNotEmpty()) LazyColumn(Modifier.padding(top = 8.dp).height((results.size.coerceAtMost(6) * 52).dp)) {
+        items(results) { r ->
+            Row(Modifier.fillMaxWidth().clickable { ctl.setLocation(r); results = emptyList(); msg = "Location set: ${r.label}"; onPicked() }
+                .padding(vertical = 8.dp, horizontal = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(r.label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                Text("%.3f, %.3f".format(java.util.Locale.US, r.lat, r.lon) + (r.population?.let { "  · pop ${"%,d".format(it)}" } ?: ""),
+                    style = MaterialTheme.typography.bodySmall, color = p.dim)
+            }
+        }
+    }
+}

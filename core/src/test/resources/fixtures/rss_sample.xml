@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" version="2.0">
+  <channel>
+    <title>Example Radio: News</title>
+    <link>https://radio.example.org/news</link>
+    <description>Synthetic test feed. All stories are made up.</description>
+    <language>en</language>
+    <lastBuildDate>Thu, 10 Dec 2026 03:24:12 -0500</lastBuildDate>
+    <image>
+      <url>https://radio.example.org/logo.png?s=200</url>
+      <title>Example Radio: News</title>
+      <link>https://radio.example.org/news</link>
+    </image>
+    <item>
+      <title>Old clock tower&apos;s bell rings again after repairs</title>
+      <description>The bell had been silent for three years. A local workshop rebuilt the mechanism from the original drawings.</description>
+      <pubDate>Thu, 10 Dec 2026 02:13:14 -0500</pubDate>
+      <link>https://radio.example.org/2026/12/10/story-500/item</link>
+      <guid>https://radio.example.org/2026/12/10/story-500/item</guid>
+      <content:encoded><![CDATA[<img src="https://radio.example.org/img/0.png" alt="placeholder"/><p>The bell had been silent for three years. A local workshop rebuilt the mechanism from the original drawings.</p>]]></content:encoded>
+      <dc:creator>Example Reporter</dc:creator>
+    </item>
+    <item>
+      <title>Ferry adds an early morning crossing</title>
+      <description>The first boat will now leave at half past five, an hour earlier than before.</description>
+      <pubDate>Thu, 10 Dec 2026 02:18:14 -0500</pubDate>
+      <link>https://radio.example.org/2026/12/10/story-501/item</link>
+      <guid>https://radio.example.org/2026/12/10/story-501/item</guid>
+      <content:encoded><![CDATA[<img src="https://radio.example.org/img/1.png" alt="placeholder"/><p>The first boat will now leave at half past five, an hour earlier than before.</p>]]></content:encoded>
+      <dc:creator>Example Reporter</dc:creator>
+    </item>
+    <item>
+      <title>Museum opens a room of hand-drawn maps</title>
+      <description>The maps show the valley as surveyors drew it more than a century ago.</description>
+      <pubDate>Thu, 10 Dec 2026 02:23:14 -0500</pubDate>
+      <link>https://radio.example.org/2026/12/10/story-502/item</link>
+      <guid>https://radio.example.org/2026/12/10/story-502/item</guid>
+      <content:encoded><![CDATA[<img src="https://radio.example.org/img/2.png" alt="placeholder"/><p>The maps show the valley as surveyors drew it more than a century ago.</p>]]></content:encoded>
+      <dc:creator>Example Reporter</dc:creator>
+    </item>
+    <item>
+      <title>Bakers compete for the best rye loaf</title>
+      <description>Twelve bakeries entered this year. Judges tasted every loaf blind.</description>
+      <pubDate>Thu, 10 Dec 2026 02:28:14 -0500</pubDate>
+      <link>https://radio.example.org/2026/12/10/story-503/item</link>
+      <guid>https://radio.example.org/2026/12/10/story-503/item</guid>
+      <content:encoded><![CDATA[<img src="https://radio.example.org/img/3.png" alt="placeholder"/><p>Twelve bakeries entered this year. Judges tasted every loaf blind.</p>]]></content:encoded>
+      <dc:creator>Example Reporter</dc:creator>
+    </item>
+    <item>
+      <title>Cycle lane opens between the station and the park</title>
+      <description>The two kilometre lane is separated from traffic by a kerb.</description>
+      <pubDate>Thu, 10 Dec 2026 01:33:14 -0500</pubDate>
+      <link>https://radio.example.org/2026/12/10/story-504/item</link>
+      <guid>https://radio.example.org/2026/12/10/story-504/item</guid>
+      <content:encoded><![CDATA[<img src="https://radio.example.org/img/4.png" alt="placeholder"/><p>The two kilometre lane is separated from traffic by a kerb.</p>]]></content:encoded>
+      <dc:creator>Example Reporter</dc:creator>
+    </item>
+    <item>
+      <title>Night sky festival returns to the hill fort</title>
+      <description>Telescopes will be set up from dusk, weather permitting.</description>
+      <pubDate>Thu, 10 Dec 2026 01:38:14 -0500</pubDate>
+      <link>https://radio.example.org/2026/12/10/story-505/item</link>
+      <guid>https://radio.example.org/2026/12/10/story-505/item</guid>
+      <content:encoded><![CDATA[<img src="https://radio.example.org/img/5.png" alt="placeholder"/><p>Telescopes will be set up from dusk, weather permitting.</p>]]></content:encoded>
+      <dc:creator>Example Reporter</dc:creator>
+    </item>
+    <item>
+      <title>Allotment waiting list shrinks after new plots open</title>
+      <description>Forty new plots were marked out on the old sports field.</description>
+      <pubDate>Thu, 10 Dec 2026 01:43:14 -0500</pubDate>
+      <link>https://radio.example.org/2026/12/10/story-506/item</link>
+      <guid>https://radio.example.org/2026/12/10/story-506/item</guid>
+      <content:encoded><![CDATA[<img src="https://radio.example.org/img/6.png" alt="placeholder"/><p>Forty new plots were marked out on the old sports field.</p>]]></content:encoded>
+      <dc:creator>Example Reporter</dc:creator>
+    </item>
+  </channel>
+</rss>

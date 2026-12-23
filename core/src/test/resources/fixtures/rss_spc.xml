@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"> 
+  <channel>
+    <title>SPC Forecast Products</title>
+    <link>https://www.spc.noaa.gov/</link>
+    <description>Storm Prediction Center</description>
+    <language>en-us</language>
+    <copyright>None</copyright>
+    <managingEditor>spc.feedback@noaa.gov (spc.feedback@noaa.gov)</managingEditor>
+    <webMaster>spc.feedback@noaa.gov (spc.feedback@noaa.gov)</webMaster>
+    <pubDate>Thu, 10 Dec 2026 06:43:02 +0000</pubDate>
+    <lastBuildDate>Thu, 10 Dec 2026 06:43:02 +0000</lastBuildDate>
+    <rating>general</rating>
+    <docs>http://validator.w3.org/feed/rss2.html</docs>
+    <ttl>1</ttl>
+    <atom:link href="https://www.spc.noaa.gov/products/spcrss.xml" rel="self" type="application/rss+xml" />
+
+    <image>
+      <url>http://weather.gov/images/xml_logo.gif</url>
+      <title>SPC Forecast Products</title>
+      <link>https://www.spc.noaa.gov/</link>
+    </image> 
+
+    <item>
+      <link>https://www.spc.noaa.gov/products/watch/</link>
+      <title>SPC - No watches are valid as of Thu Dec 10 06:43:02 UTC 2026</title>
+      <description>No watches are valid as of Thu Dec 10 06:43:02 UTC 2026.</description>
+      <pubDate>Thu, 10 Dec 2026 06:42:06 +0000</pubDate>
+      <guid isPermaLink="false">https://www.spc.noaa.gov/products/watch/20261210</guid>
+    </item>
+      <item>
+        <link>https://www.spc.noaa.gov/products/md/</link>
+        <title>SPC - No MDs are in effect as of Thu Dec 10 06:43:02 UTC 2026</title>
+        <description>No Mesoscale Discussions are in effect as of Thu Dec 10 06:43:02 UTC 2026.</description>
+        <pubDate>Thu, 10 Dec 2026 06:42:05 +0000</pubDate>
+        <guid isPermaLink="false">https://www.spc.noaa.gov/products/md/20261210</guid>
+      </item>
+    <item>
+      <link>https://www.spc.noaa.gov/products/outlook/day1otlk_1200.html</link>
+      <title>SPC Dec 10, 2026 0600 UTC Day 1 Convective Outlook</title>
+      <description>SPC 1200Z Day 1 Outlook
+      <![CDATA[<br /><a href="https://www.spc.noaa.gov/products/outlook/day1otlk.html"><img src="https://www.spc.noaa.gov/products/outlook/day1otlk.png" border="1" alt="Day 1 Outlook Image" hspace="1" vspace="1" width="815" height="555" align="center" /></a><pre>
+Day 1 Convective Outlook  
+NWS Storm Prediction Center Norman OK
+1118 PM CST Wed Dec 09 2026
+
+Valid 101200Z - 111200Z
+
+...NO SEVERE THUNDERSTORM AREAS FORECAST...
+
+...SUMMARY...
+Severe thunderstorms appear unlikely on Thursday or Thursday night.
+
+...Southeast...
+
+An intense mid/upper-level trough will progress from the MS Valley
+to the East Coast, leading to significant height falls from the
+Mid-South and TN Valley through the Southeast. At the surface, a
+cold front will advance south through the FL peninsula, along which
+a few thunderstorms are possible from Thursday morning into
+afternoon. Weakening convergence along the front coupled with weak
+low/midlevel lapse rates are expected to limit storm coverage and
+intensity, with no severe weather anticipated.
+
+Additional low-topped storms appear possible from eastern TN into
+central NC Thursday afternoon into evening within a zone of strong
+forcing for ascent preceding the midlevel trough. The NC storms may
+develop in the vicinity of a subtle surface low; however, the
+presence of weak instability and only modest effective bulk shear
+are expected to limit severe weather potential. 
+
+
+...Pacific Northwest...
+
+A vigorous midlevel trough will move onto the coast Thursday
+afternoon before progressing into the northern Intermountain Region
+Thursday night. The upper-air system will be attended by a surface
+cold front and possible narrow cold-frontal rainband, which will
+move onshore Thursday morning into early afternoon. While convection
+within that regime will likely be too shallow to generate lightning,
+turbulent mixing of strong flow aloft could yield a couple of strong
+wind gusts along the immediate coast. By late Thursday afternoon
+into Thursday night, considerable cooling aloft may yield
+sufficiently deep buoyancy profiles to support sporadic lightning
+activity with post-frontal convection moving inland toward the
+Cascades.
+
+..Mead.. 12/10/2026
+
+</pre>
+<a href="https://www.spc.noaa.gov/products/outlook/day1otlk.html">Read more</a>
+]]>
+      </description>
+      <pubDate>Thu, 10 Dec 2026 05:21:28 +0000</pubDate>
+      <guid isPermaLink="false">https://www.spc.noaa.gov/products/outlook/day1otlk_1200.html/202612100643</guid>
+    </item>
+    <item>
+      <link>https://www.spc.noaa.gov/products/outlook/day2otlk_0700.html</link>
+      <title>SPC Dec 10, 2026 0700 UTC Day 2 Convective Outlook</title>
+      <description>SPC 0700Z Day 2 Outlook
+      <![CDATA[<br /><a href="https://www.spc.noaa.gov/products/outlook/day2otlk.html"><img src="https://www.spc.noaa.gov/products/outlook/day2otlk.png" border="1" alt="Day 2 Outlook Image" hspace="1" vspace="1" width="815" height="555" align="center" /></a><pre>
+Day 2 Convective Outlook  
+NWS Storm Prediction Center Norman OK
+1239 AM CST Thu Dec 10 2026
+
+Valid 111200Z - 121200Z
+
+...NO SEVERE THUNDERSTORM AREAS FORECAST...
+
+...SUMMARY...
+Severe thunderstorms are not expected on Friday.
+
+...Synopsis...
+An upper ridge will overspread the MS Valley as an upper trough
+amplifies over the Rockies and encourages strong surface troughing
+over the Plains and Upper MS Valley on Friday. Late Friday night
+into early Saturday morning, the onset of low-level moisture return
+will encourage warm-air advection across deep south TX as cooler
+temperatures aloft also begin to overspread the region. Isolated
+thunderstorms will be possible over deep south TX in the 06-12Z
+Saturday time frame. Elsewhere across the CONUS, thunderstorm
+development should be limited by either a cold and stable low-level
+airmass, or large-scale subsidence.
+
+..Squitieri.. 12/10/2026
+
+</pre>
+<a href="https://www.spc.noaa.gov/products/outlook/day2otlk.html">Read more</a>
+]]>
+      </description>
+      <pubDate>Thu, 10 Dec 2026 06:42:08 +0000</pubDate>
+      <guid isPermaLink="false">https://www.spc.noaa.gov/products/outlook/day2otlk_0700.html/202612100643</guid>
+    </item>
+        <item>
+          <link>https://www.spc.noaa.gov/products/fire_wx/fwdy1.html</link>
+          <title>SPC Day 1 Fire Weather Outlook</title>
+          <description>SPC Day 1 Fire Weather Outlook
+          <![CDATA[<br /><a href="https://www.spc.noaa.gov/products/fire_wx/fwdy1.html"><img src="https://www.spc.noaa.gov/products/fire_wx/day1fireotlk.gif" border="1" alt="Day 1 Fire Weather Outlook Image" hspace="1" vspace="1" width="815" height="555" align="center" /></a><pre>
+Day 1 Fire Weather Outlook  
+NWS Storm Prediction Center Norman OK
+1144 PM CST Wed Dec 09 2026
+
+Valid 101200Z - 111200Z
+
+...NO CRITICAL AREAS...
+
+...Synopsis...
+A mid-level shortwave trough will impinge upon the Pacific Northwest
+as an upper ridge slides over the Great Basin today. An upper trough
+will continue to deepen over the Southeast as a cold front
+progresses across the eastern CONUS. Subdued fuels and a limited
+overlap of dry/windy conditions will minimize fire weather concerns
+across the CONUS.
+
+..Elizalde-Garcia.. 12/10/2026
+
+...Please see www.spc.noaa.gov/fire for graphic product...
+
+</pre>
+<a href="https://www.spc.noaa.gov/products/fire_wx/fwdy1.html">Read more</a>
+]]>
+          </description>
+          <pubDate>Thu, 10 Dec 2026 05:45:34 +0000</pubDate>
+          <guid isPermaLink="false">https://www.spc.noaa.gov/products/fire_wx/fwdy1.html/202612100643</guid>
+        </item>
+        <item>
+          <link>https://www.spc.noaa.gov/products/fire_wx/fwdy2.html</link>
+          <title>SPC Day 2 Fire Weather Outlook</title>
+          <description>SPC Day 2 Fire Weather Outlook
+          <![CDATA[<br /><a href="https://www.spc.noaa.gov/products/fire_wx/fwdy2.html"><img src="https://www.spc.noaa.gov/products/fire_wx/day2fireotlk.gif" border="1" alt="Day 2 Fire Weather Outlook Image" hspace="1" vspace="1" width="815" height="555" align="center" /></a><pre>
+Day 2 Fire Weather Outlook  
+NWS Storm Prediction Center Norman OK
+1145 PM CST Wed Dec 09 2026
+
+Valid 111200Z - 121200Z
+
+...NO CRITICAL AREAS...
+
+...Synopsis...
+An upper ridge will slide over the central U.S. as a mid-level
+trough descends from the Pacific Northwest into the Great Basin on
+Day 2/Friday. Lee surface troughing will promote west/southwesterly
+flow across the southern Plains. Sustained winds of 15-25 mph are
+expected across the region, bolstered by an evolving low-level jet
+through the evening. Downslope drying will be more prevalent across
+eastern NM, south-central CO and the adjacent OK/TX Panhandles where
+minimum RH values of 15-20% are likely. Although an enhanced fire
+weather event is expected, marginal fuel conditions will continue to
+subdue a broader wildfire threat.
+
+..Elizalde-Garcia.. 12/10/2026
+
+...Please see www.spc.noaa.gov/fire for graphic product...
+
+</pre>
+<a href="https://www.spc.noaa.gov/products/fire_wx/fwdy2.html">Read more</a>
+]]>
+          </description>
+          <pubDate>Thu, 10 Dec 2026 05:46:28 +0000</pubDate>
+          <guid isPermaLink="false">https://www.spc.noaa.gov/products/fire_wx/fwdy2.html/202612100643</guid>
+        </item>
+  </channel>
+</rss>
