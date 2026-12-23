@@ -163,9 +163,19 @@ class RadarPageTest {
         assertEquals(RadarLayout.Kind.ACROSS, wide.kind)
         assertTrue(wide.regionalWidth > 900f, "wider map is ${wide.regionalWidth} wide")
         assertTrue(wide.localWidth + gap + wide.regionalWidth + gap + RadarLayout.INFO_WIDTH <= 2528f + 0.5f)
-        // 1280x1024: the close map cannot have the full height, it takes its share of the width
-        val square = RadarLayout.plan(1248f, 840f)
-        assertEquals(RadarLayout.Kind.BESIDE, square.kind); assertEquals(1248f * 0.62f, square.localWidth, 0.5f)
+        // 1280x1024 and 1600x1200: the close map cannot have the full height. Its time and loop marks go under it,
+        // so no empty band is left there, and the wider map keeps the colour key under it.
+        for ((w, h) in listOf(1248f to 840f, 1568f to 1016f)) {
+            val square = RadarLayout.plan(w, h)
+            assertEquals(RadarLayout.Kind.BESIDE_SPLIT, square.kind, "$w x $h")
+            val used = square.localWidth / 1.25f + RadarLayout.TEXT_GAP + RadarLayout.TIME_HEIGHT
+            assertTrue(used <= h + 0.5f && used >= h - 60f, "$w x $h: close map and its text use $used of $h")
+            assertTrue(square.regionalWidth >= 360f, "$w x $h: wider map is ${square.regionalWidth} wide")
+            assertTrue(square.localWidth + gap + square.regionalWidth <= w + 0.5f)
+            assertTrue(square.regionalWidth / 1.25f + RadarLayout.TEXT_GAP + RadarLayout.KEY_HEIGHT <= h + 0.5f)
+        }
+        // a larger text size keeps more room under the close map
+        assertTrue(RadarLayout.plan(1248f, 840f, 1.5f).let { it.kind == RadarLayout.Kind.BESIDE_SPLIT && it.localWidth / 1.25f + 16f + 150f <= 840.5f })
         // 1080x1920 upright: stacked, both maps large, the text keeps its height
         val tall = RadarLayout.plan(1048f, 1736f)
         assertEquals(RadarLayout.Kind.STACKED, tall.kind)
@@ -295,6 +305,14 @@ class RadarPageTest {
             val green = page.count(0 until w, 0 until h) { (r, g, b) -> g > r + 50 && g > b + 50 }
             assertTrue(green > w * h * 35 / 100, "$w x $h: the maps cover only ${green * 100 / (w * h)} % of the window")
             // the credit line (light text on the dark page) is inside the window; in the upright layout it follows the text block
+            if (w == 1280) {
+                // nothing but page background in the lower left corner would be the empty band under the close map
+                val bg = page.rgb(w - 3, h - 3)
+                fun used(y: Int) = (20 until 600).any { x -> page.rgb(x, y).let { (r, g, b) -> abs(r - bg.first) > 24 || abs(g - bg.second) > 24 || abs(b - bg.third) > 24 } }
+                val lowest = (h - 1 downTo 0).first { used(it) }
+                // was about 255 px before the time moved under the map
+                assertTrue(lowest >= h - 16 - 100, "$w x $h: ${h - 16 - lowest} px of empty page under the close map")
+            }
             if (w > h) {
                 val credit = page.count(w / 2 until w - 16, h - 42 until h - 16) { (r, g, b) -> r > 140 && g > 140 && b > 140 }
                 assertTrue(credit > 40, "$w x $h: credit line not at the bottom of the page ($credit light pixels)")

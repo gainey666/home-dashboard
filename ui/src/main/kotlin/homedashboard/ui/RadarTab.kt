@@ -210,6 +210,12 @@ object RadarLayout {
     enum class Kind {
         /** Close map on the left; wider map with the text under it on the right (16:9 and narrower). */
         BESIDE,
+        /**
+         * Close map with the time and the loop marks under it; wider map with the colour key under it. For windows
+         * that are nearly square (1280x1024, 1600x1200), where the close map cannot have the full height and the room
+         * under it would stay empty.
+         */
+        BESIDE_SPLIT,
         /** Close map, wider map, text: three in a row (very wide windows). */
         ACROSS,
         /** Close map, wider map, text: top to bottom (windows taller than wide). */
@@ -223,6 +229,13 @@ object RadarLayout {
     /** Room kept for the text (time of the newest picture, loop marks, colour key, notes) at text scale 1. */
     const val INFO_WIDTH = 440f
     const val INFO_HEIGHT = 330f
+    /** The two halves of the text when they are shown apart: time and loop marks; colour key and notes. */
+    const val TIME_HEIGHT = 100f
+    const val KEY_HEIGHT = 210f
+    /** Vertical gap between a map and the text under it. */
+    const val TEXT_GAP = 16f
+    /** Share of the width the close map may take when its text sits under it (the wider map keeps a useful size). */
+    private const val SPLIT_SHARE = 0.68f
     private const val A = Radar.ASPECT.toFloat()
     private const val LOCAL_SHARE = 0.56f
 
@@ -235,6 +248,13 @@ object RadarLayout {
             return Plan(Kind.STACKED, min(width, maps * LOCAL_SHARE * A), min(width, maps * (1 - LOCAL_SHARE) * A))
         }
         val local = min(height * A, width * 0.62f)
+        // room left under the close map: enough for its half of the text, so put it there and let the map grow into the rest
+        val timeH = TIME_HEIGHT * k
+        if (height - local / A >= timeH + TEXT_GAP) {
+            val grown = min((height - timeH - TEXT_GAP) * A, width * SPLIT_SHARE)
+            val beside = min((width - grown - GAP).coerceAtLeast(0f), (height - KEY_HEIGHT * k - TEXT_GAP).coerceAtLeast(0f) * A)
+            return Plan(Kind.BESIDE_SPLIT, grown, beside)
+        }
         val rest = (width - local - GAP).coerceAtLeast(0f)
         val beside = min(rest, (height - infoH).coerceAtLeast(0f) * A)
         val across = min(rest - GAP - infoW, height * A)
@@ -352,8 +372,13 @@ fun RadarTab(ctl: DashboardController, platform: DashboardPlatform, state: Dashb
             val plan = RadarLayout.plan(maxWidth.value, maxHeight.value, cfg.textScale)
             val gap = RadarLayout.GAP.dp
             val map: @Composable (RadarView, Modifier) -> Unit = { v, m -> RadarMap(v, m, pictures, frame, previous, labelled, fade.value, current, cfg.clock24h) }
+            val time: @Composable () -> Unit = { RadarTime(newest, now, current, frames.map { it.time }, labelled?.time, cfg.clock24h) }
             val info: @Composable () -> Unit = {
-                RadarInfo(newest, now, current, frames.map { it.time }, labelled?.time, cfg.clock24h)
+                Column {
+                    time()
+                    Spacer(Modifier.height(18.dp))
+                    RadarKey()
+                }
             }
             val credit: @Composable () -> Unit = {
                 Text("Radar: NOAA / National Weather Service (MRMS). Map: U.S. Geological Survey.", style = MaterialTheme.typography.bodySmall)
@@ -366,6 +391,19 @@ fun RadarTab(ctl: DashboardController, platform: DashboardPlatform, state: Dashb
                         Column(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                             map(RadarView.REGIONAL, Modifier.weight(1f, fill = false))
                             info()
+                        }
+                        credit()
+                    }
+                }
+                RadarLayout.Kind.BESIDE_SPLIT -> Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                    Column(Modifier.width(plan.localWidth.dp), verticalArrangement = Arrangement.spacedBy(RadarLayout.TEXT_GAP.dp)) {
+                        map(RadarView.LOCAL, Modifier.width(plan.localWidth.dp))
+                        time()
+                    }
+                    Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
+                        Column(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(RadarLayout.TEXT_GAP.dp)) {
+                            map(RadarView.REGIONAL, Modifier.weight(1f, fill = false))
+                            RadarKey()
                         }
                         credit()
                     }
@@ -389,10 +427,9 @@ fun RadarTab(ctl: DashboardController, platform: DashboardPlatform, state: Dashb
     }
 }
 
-/** The text beside the maps: time and age of the newest picture, the marks of the loop, the colour key. */
-@OptIn(ExperimentalLayoutApi::class)
+/** First half of the text beside the maps: time and age of the newest picture, the marks of the loop. */
 @Composable
-private fun RadarInfo(newest: Instant?, now: Instant, current: Boolean, times: List<Instant>, shown: Instant?, h24: Boolean) {
+private fun RadarTime(newest: Instant?, now: Instant, current: Boolean, times: List<Instant>, shown: Instant?, h24: Boolean) {
     val p = LocalPalette.current
     val zone = LocalDisplayZone.current
     Column {
@@ -403,7 +440,15 @@ private fun RadarInfo(newest: Instant?, now: Instant, current: Boolean, times: L
         }
         Spacer(Modifier.height(10.dp))
         FrameStrip(times, shown, current, h24)
-        Spacer(Modifier.height(18.dp))
+    }
+}
+
+/** Second half: the colour key and what radar does and does not show. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RadarKey() {
+    val p = LocalPalette.current
+    Column {
         // large enough to tell the colours apart from across the room; wraps as whole entries in a narrow column
         FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             for ((name, colour) in RAIN_SCALE) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
