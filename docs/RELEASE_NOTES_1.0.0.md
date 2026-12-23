@@ -75,10 +75,11 @@ On first start the app asks for a city or ZIP code. Nothing is looked up before 
 
 ## What leaves your computer
 
-Your coordinates (rounded to 4 decimals) go to the weather services so they can answer; the radar and map
-services get the corners of two map areas around a point rounded to about 1 km. News feeds and the hurricane
-center get nothing about you. Every request carries the same User-Agent for every install. The README has the
-full table.
+Your coordinates (rounded to 4 decimals) go to the weather services so they can answer, and the city or ZIP code
+you type into the place search goes to Open-Meteo. The radar and map services get the corners of two map areas
+around a point rounded to about 1 km. News feeds and the hurricane center get nothing about you. Like any website,
+each of these services also sees your IP address. Every request carries the same User-Agent for every install. The
+README has the full table.
 
 ## Safety of what comes in
 

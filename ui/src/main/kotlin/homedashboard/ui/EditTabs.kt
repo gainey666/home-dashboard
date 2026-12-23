@@ -127,9 +127,10 @@ fun SettingsTab(ctl: DashboardController, platform: DashboardPlatform) {
     fun set(c: DashboardConfig) = ctl.updateConfig(c)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("Settings", style = MaterialTheme.typography.headlineMedium)
-        Text("Privacy: no account, no API keys, no tracking. Only your home coordinates go to Open-Meteo / api.weather.gov " +
-            "(forecast, air quality, alerts); while the Radar page is open, NOAA and the U.S. Geological Survey are asked for maps of the area " +
-            "around home (to about 1 km). NHC and news feeds are plain downloads. Saved in config.json.", style = MaterialTheme.typography.bodyMedium, color = p.dim)
+        Text("Privacy: no account, no API keys, no tracking. What leaves this computer: your home coordinates, to Open-Meteo and api.weather.gov " +
+            "(forecast, air quality, alerts); the city or ZIP code you type into the search below, to Open-Meteo; and while the Radar page is open, " +
+            "the map area around home (to about 1 km), to NOAA and the U.S. Geological Survey. NHC and news feeds are plain downloads. " +
+            "Like any website, each of them sees your IP address. Settings are saved in config.json.", style = MaterialTheme.typography.bodyMedium, color = p.dim)
         CreditLine("Weather, air quality and place search: data by Open-Meteo.com, rounded and summarised here. Licence of the data: ", "CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/")
 
         Card(Modifier.fillMaxWidth()) {

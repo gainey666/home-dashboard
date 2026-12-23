@@ -155,8 +155,8 @@ fun FirstRunPrompt(ctl: DashboardController) {
         Card(Modifier.width(720.dp), pad = 28.dp, border = p.accent) {
             Text("Set your home location", style = MaterialTheme.typography.headlineMedium)
             Spacer(Modifier.height(8.dp))
-            Text("Search a city or US ZIP code. Only the coordinates you pick are sent to the forecast services " +
-                "(Open-Meteo, National Weather Service); the Radar page asks NOAA and the U.S. Geological Survey for maps of the area. " +
+            Text("Search a city or US ZIP code. What you type goes to the place search of Open-Meteo, and the coordinates you pick go to the " +
+                "forecast services (Open-Meteo, National Weather Service); the Radar page asks NOAA and the U.S. Geological Survey for maps of the area. " +
                 "No account, no API key, no tracking.\n" +
                 "The forecast works worldwide. Weather alerts, the radar and the tropics page are only available for US locations.", style = MaterialTheme.typography.bodyMedium, color = p.dim)
             Spacer(Modifier.height(16.dp))

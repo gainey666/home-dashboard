@@ -145,8 +145,9 @@ Keys: F11 full screen on/off, Esc leave full screen, F5 refresh everything, Ctrl
 
 ## Set your location
 
-On first start the app asks for a city or ZIP code and lets you pick from the matches. Nothing is guessed or
-looked up before you do that. You can change it later in **Settings**, where you can also type coordinates.
+On first start the app asks for a city or ZIP code and lets you pick from the matches; the text you type goes to
+the place search of Open-Meteo. Nothing is guessed or looked up before you do that. You can change it later in
+**Settings**, where you can also type coordinates.
 
 Your coordinates (rounded to 4 decimals) are sent to the weather services listed below so they can answer.
 The radar and map services get less: the corners of two map areas around a point rounded to 2 decimals (about 1 km).
@@ -189,8 +190,9 @@ saved.
 | News | the feeds you list | nothing about you |
 | City / ZIP search | Open-Meteo geocoding | the text you type |
 
-Every request carries the same User-Agent, `home-dashboard (github.com/gainey666/home-dashboard)`, because the
-National Weather Service asks apps to identify themselves. It is the same for every install.
+Like any website, each of these services also sees your IP address. Every request carries the same User-Agent,
+`home-dashboard (github.com/gainey666/home-dashboard)`, because the National Weather Service asks apps to identify
+themselves. It is the same for every install.
 
 ## Code layout
 

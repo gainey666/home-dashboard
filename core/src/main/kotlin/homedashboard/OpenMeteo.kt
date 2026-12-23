@@ -29,7 +29,7 @@ internal fun JsonElement?.strList(): List<String> = arr()?.mapNotNull { it.str()
 
 private fun enc(s: String) = URLEncoder.encode(s, Charsets.UTF_8)
 
-/** Open-Meteo (free, no key, no account). Only the coordinates are sent. */
+/** Open-Meteo (free, no key, no account). Only the coordinates are sent; the place search sends the text that was typed. */
 object OpenMeteo {
     /** [Forecast.source] of a forecast from here. Its licence requires a link next to the data. */
     const val SOURCE = "Open-Meteo"
