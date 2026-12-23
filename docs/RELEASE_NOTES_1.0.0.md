@@ -45,14 +45,15 @@ On first start the app asks for a city or ZIP code. Nothing is looked up before 
 ## What has been tested
 
 * Windows 11: developed and used on one computer.
-* 64 automated tests (parsers, refresh and retry logic, alert ordering, radar memory use, page layout for
-  six window shapes, drawing cost without a graphics card).
+* 75 automated tests (parsers, refresh and retry logic, alert ordering, radar memory use, page layout in large
+  and small windows and with large text, the credit links, which Java the Linux install script asks for, drawing
+  cost without a graphics card).
 * The packaged Windows app, with its own Java runtime: loads live data and draws every page.
-* Raspberry Pi (arm64, Ubuntu 24.04, OpenJDK 17): one smoke test of the portable package, built shortly before
-  the last changes to the Radar page and the Alerts tab. It loaded live data and drew all pages without a
-  display, and the window opened on a virtual display with software rendering. It has not been run on a real
-  screen there.
-* Not tested: Linux x64, macOS, the Linux install script, other Java versions than 17 and 21.
+* Raspberry Pi (arm64, Ubuntu 24.04, OpenJDK 17): one smoke test of the portable package. It loaded live data
+  and drew all pages without a display, and the window opened on a virtual display with software rendering. It
+  has not been run on a real screen there.
+* Not tested: Linux x64, macOS, other Java versions than 17 and 21. The Linux install script has not installed
+  anything on a real system yet; only its decisions were checked.
 
 ## Known limits
 
@@ -63,6 +64,9 @@ On first start the app asks for a city or ZIP code. Nothing is looked up before 
 * "Next advisory" on the tropics page is an estimate from the hurricane center's usual schedule.
 * The "Appliances" box on the home screen is an empty slot for your own code.
 * Pollen data exists only for Europe and is hidden elsewhere.
+* The pages need a window of about 1366x768 at normal text size. In a smaller window, or with large text in a
+  small one, the home page cuts off its lowest lines, the Daily page squeezes its last columns and the Radar page
+  may leave out the wider map.
 * In some window shapes a strip at the bottom left of the Radar page stays empty: about 50 pixels high at
   1440x900, about 80 at 1280x1024, more in a window that is as tall as it is wide.
 
