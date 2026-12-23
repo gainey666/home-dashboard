@@ -12,13 +12,25 @@ No account, no API key, no tracking.
 
 ## Screenshots
 
-_To be added._
+Taken with the app's own screenshot mode for the test city (Tampa, Florida) with default settings.
+
+![Status screen, dark theme](docs/screens/01_status_dark.png)
+
+| | |
+|---|---|
+| ![Status screen, light theme](docs/screens/01_status_light.png) | ![Hourly graph](docs/screens/02_hourly.png) |
+| ![Daily forecast](docs/screens/03_daily.png) | ![Tropics page](docs/screens/04_tropics.png) |
+| ![Alerts](docs/screens/05_alerts.png) | ![News](docs/screens/06_news.png) |
+| ![Prep checklist](docs/screens/07_prep.png) | ![Settings](docs/screens/08_settings.png) |
+
+To retake them: set `HOME_DASHBOARD_HOME` to an empty scratch folder and run
+`.\gradlew :desktop:run --args="--shots=<output folder> --location=27.95,-82.46,Tampa"`.
 
 ## What it shows
 
 * **Status screen**: clock, current conditions, alert banner, next 12 hours, tropical storm summary.
-* **Hourly**: graph of temperature, rain chance, wind and gusts for 3 to 10 days.
-* **Daily**: up to 16 days, with sunrise and sunset.
+* **Hourly**: graph of temperature, rain chance, wind and gusts for 3 to 10 days (about 6 with the weather-service source).
+* **Daily**: up to 16 days (7 with the weather-service source), with sunrise and sunset.
 * **Tropics**: active storms from the US National Hurricane Center, distance from home, outlook maps.
 * **Alerts**: active US National Weather Service alerts for your location, checked every 2 minutes.
 * **News**: headlines from the RSS/Atom feeds you list.
@@ -28,27 +40,45 @@ _To be added._
 All times are shown in the time zone of the location you set, not the computer's.
 
 Alerts and the tropics page only cover the United States and nearby waters. The forecast works worldwide.
+For a place outside the US the Alerts page says so and the app stops asking the weather service.
+
+When a refresh fails, the last data stays on screen with a warning that says how old it is. The home screen
+shows a strip ("Alerts not updated since ...") whenever the alert list is not current. A failed fetch is tried
+again after a minute, then at growing gaps up to the normal interval.
 
 ## Build and run
 
-You need a **JDK 21** (for example Eclipse Temurin 21). Point `JAVA_HOME` at it. Gradle downloads itself through
-the wrapper the first time.
+You need a **JDK 21** to build (for example Eclipse Temurin 21). Point `JAVA_HOME` at it. Java 17 is enough to
+run the portable package, but not to build: with only an older JDK installed, Gradle stops with an error like
+"Cannot find a Java installation ... matching: {languageVersion=21}" and "toolchain download repositories have
+not been configured". Installing a JDK 21 fixes it.
+
+Windows (PowerShell or cmd):
 
 ```
-gradlew :core:test            run the tests
-gradlew :desktop:run          start the app
+.\gradlew :core:test            run the tests
+.\gradlew :desktop:run          start the app
 ```
 
-On Linux and macOS use `./gradlew`.
+On Linux and macOS write `./gradlew` instead of `.\gradlew`.
+
+The first build needs internet: the wrapper downloads Gradle and the libraries (several hundred MB) and takes a
+few minutes. If a build fails with a Gradle or Kotlin daemon error ("daemon disappeared", "could not connect to
+Kotlin compile daemon"), run it again, or add `--no-daemon`.
 
 Packages:
 
 ```
-gradlew :desktop:createDistributable :desktop:windowsZip    Windows app folder + zip (bundles its own Java runtime)
-gradlew :desktop:portableTar                                plain jars + start scripts for Linux x64/arm64 and Windows (needs Java 17+)
+.\gradlew :desktop:createDistributable :desktop:windowsZip    Windows app folder + zip (bundles its own Java runtime)
+.\gradlew :desktop:portableTar                                plain jars + start scripts for Linux x64/arm64 and Windows (needs Java 17+)
 ```
 
 The results land in `desktop/build/dist` and `desktop/build/portable`.
+
+These packages bundle third-party software (a Java runtime in the Windows zip; Kotlin, Compose/Skia, Ktor,
+OkHttp, kotlinx, JNA and slf4j in both). This repository has no third-party notices file yet, so if you pass a
+built package on to others, add the licence notices of those components yourself. No built packages are
+published here.
 
 Install from a package:
 
@@ -85,6 +115,10 @@ Main fields: `location` (name, lat, lon, timezone), `weatherSource` (`open-meteo
 `refresh` (minutes), `secondTimeZone`, `clock24h`, `hourlyHours`, `dailyDays`, `feeds`, `notifyWarnings`,
 `outlookBasins`, `theme`, `kiosk`, `textScale`, `softwareRendering`. The prep checklist is in `prep.json`.
 
+If you edit `config.json` by hand and it can no longer be read, the app starts with default settings, keeps
+your file as `config.json.bad` and shows a warning bar that says so. The same bar appears when a file cannot be
+saved.
+
 ## What leaves your computer
 
 | What | Service | Sent |
@@ -116,10 +150,16 @@ National Weather Service asks apps to identify themselves. It is the same for ev
 ## Credits
 
 * Weather, air quality and geocoding: [Open-Meteo](https://open-meteo.com/) (data under CC BY 4.0).
+  Open-Meteo's free API is for non-commercial use; see [their terms](https://open-meteo.com/en/terms) before
+  using this app for anything commercial. The MIT licence covers this code, not the data services.
 * Place names in the city search: [GeoNames](https://www.geonames.org/), CC BY 4.0, served through Open-Meteo.
 * Alerts, US forecasts and tropical storm data: NOAA, the US National Weather Service and the National
   Hurricane Center. This project is not affiliated with or endorsed by NOAA.
+* News: the default feeds (NPR, BBC) belong to their publishers and are offered by them for personal use.
+  Check each publisher's terms before any other use, or replace the feeds in Settings.
 * Built with Kotlin, Compose Multiplatform, Ktor, OkHttp, kotlinx.serialization and JNA.
+* The Gradle wrapper files (`gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.jar`) come from the
+  [Gradle](https://gradle.org/) project and are under the Apache License 2.0.
 
 The test files under `core/src/test/resources/fixtures` are recorded responses from Open-Meteo and NOAA for
 Tampa, Florida, plus hand-written sample news feeds.
