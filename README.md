@@ -202,9 +202,11 @@ themselves. It is the same for every install.
 
 ## Known limits
 
-* Linux has only had a smoke test: on one Raspberry Pi (arm64, Ubuntu 24.04, OpenJDK 17) the portable package
-  loaded live data and drew every page without a display, and its window opened on a virtual display with
-  software rendering. It has not been run on a real screen there, and Linux x64 has not been tried at all.
+* Linux has only had a smoke test: on one Raspberry Pi 4 with 8 GB of memory (arm64, Ubuntu 24.04, OpenJDK 17) the
+  portable package loaded live data and drew every page without a display, and its window ran for ten minutes on a
+  virtual display with software rendering. At its peak it took about 280 MB of memory for drawing all pages and
+  about 330 MB in the window with the Radar page open. It has not been run on a real screen there, nor on a Pi with
+  less memory, and Linux x64 has not been tried at all.
 * The pages need a screen of about 1366x768 at normal text size, a bigger one for larger text. If a weather warning
   leaves too little room, the status screen draws the clock and the current weather smaller, down to half size. In a
   much smaller window (1024x600 with a warning, for example) that is not enough and their lowest lines are cut off.

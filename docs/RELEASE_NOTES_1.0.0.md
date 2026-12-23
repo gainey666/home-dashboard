@@ -45,13 +45,14 @@ On first start the app asks for a city or ZIP code. Nothing is looked up before 
 ## What has been tested
 
 * Windows 11: developed and used on one computer.
-* 75 automated tests (parsers, refresh and retry logic, alert ordering, radar memory use, page layout in large
+* 79 automated tests (parsers, refresh and retry logic, alert ordering, radar memory use, page layout in large
   and small windows and with large text, the credit links, which Java the Linux install script asks for, drawing
   cost without a graphics card).
 * The packaged Windows app, with its own Java runtime: loads live data and draws every page.
-* Raspberry Pi (arm64, Ubuntu 24.04, OpenJDK 17): one smoke test of the portable package. It loaded live data
-  and drew all pages without a display, and the window opened on a virtual display with software rendering. It
-  has not been run on a real screen there.
+* Raspberry Pi 4 with 8 GB of memory (arm64, Ubuntu 24.04, OpenJDK 17): a smoke test of the portable package. It
+  loaded live data and drew all pages without a display (about 280 MB of memory at its peak), and its window ran for
+  ten minutes on a virtual display with software rendering and the Radar page open (about 330 MB). It has not been
+  run on a real screen there, nor on a Pi with less memory.
 * Not tested: Linux x64, macOS, other Java versions than 17 and 21. The Linux install script has not installed
   anything on a real system yet; only its decisions were checked.
 
