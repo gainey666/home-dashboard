@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -46,18 +47,30 @@ import kotlin.math.roundToInt
 const val ALERTS_STALE_FACTOR = 3
 const val TROPICS_STALE_FACTOR = 2
 
+/**
+ * From this height on (at text scale 1) the home page keeps its two boxes at the bottom: a window of 900, like the
+ * default one without its frame. With a warning everything still fits there at full size.
+ */
+private val FULL_PAGE = 840.dp
+
 /** Wall/TV status screen: clock + current + alerts banner + next 12 h + appliances slot. */
+@Composable
+fun StatusScreen(ctl: DashboardController, state: DashboardUiState, now: Instant, applianceSlot: (@Composable () -> Unit)?) = BoxWithConstraints {
+    StatusPage(ctl, state, now, applianceSlot, low = maxHeight < FULL_PAGE * LocalScale.current)
+}
+
+/** [low]: a low window. The appliances box is left out if nobody fills it, and the clock and the weather get its height and part of their margins. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun StatusScreen(ctl: DashboardController, state: DashboardUiState, now: Instant, applianceSlot: (@Composable () -> Unit)?) {
+private fun StatusPage(ctl: DashboardController, state: DashboardUiState, now: Instant, applianceSlot: (@Composable () -> Unit)?, low: Boolean) {
     val p = LocalPalette.current
     val k = LocalScale.current
     val cfg by ctl.config.collectAsState()
     val fc by ctl.forecast.collectAsState()
     val air by ctl.air.collectAsState()
     val alerts by ctl.alerts.collectAsState()
-    val storms by ctl.storms.collectAsState()
     val alertsOutside by ctl.alertsOutsideCoverage.collectAsState()
+    val pad = if (low) 16.dp else 24.dp
     val f = fc.value
     val zone = Insights.displayZone(cfg.location, f)
     val u = cfg.units
@@ -73,7 +86,7 @@ fun StatusScreen(ctl: DashboardController, state: DashboardUiState, now: Instant
 
         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             // ---- clock column
-            Card(Modifier.weight(0.44f).fillMaxHeight(), pad = 24.dp) {
+            Card(Modifier.weight(0.44f).fillMaxHeight(), pad = pad, shrink = true) {
                 Text(Fmt.pattern(if (cfg.clock24h) "HH:mm" else "h:mm").withZone(zone).format(now),
                     fontSize = (132 * k).sp, lineHeight = (136 * k).sp, fontWeight = FontWeight.Light, maxLines = 1)
                 if (!cfg.clock24h) Text(Fmt.pattern("a").withZone(zone).format(now) + "  " + Fmt.pattern(":ss").withZone(zone).format(now),
@@ -95,7 +108,7 @@ fun StatusScreen(ctl: DashboardController, state: DashboardUiState, now: Instant
                 }
             }
             // ---- current conditions column
-            Card(Modifier.weight(0.56f).fillMaxHeight(), pad = 24.dp) {
+            Card(Modifier.weight(0.56f).fillMaxHeight(), pad = pad, shrink = true) {
                 val c = f?.current
                 if (f == null || c == null) {
                     Text(if (fc.loading) "Loading weather…" else fc.error?.let { "Weather unavailable: $it" } ?: "Waiting for weather…",
@@ -130,6 +143,7 @@ fun StatusScreen(ctl: DashboardController, state: DashboardUiState, now: Instant
                         a?.usAqi?.let { LabelValue("Air quality", "$it ${AirText.aqiLabel(it)}", valueColor = if (it > 100) p.watch else p.text) }
                         a?.pollen?.maxByOrNull { it.value }?.let { (name, v) -> LabelValue("Pollen", "$name ${AirText.pollenLabel(v)}") }
                     }
+                    Spacer(Modifier.height(8.dp))   // the least; normally the next one gives more
                     Spacer(Modifier.weight(1f))
                     Insights.rainHint(f, now)?.let { Text("☂ $it", style = MaterialTheme.typography.titleLarge, color = p.rain) }
                     Text("Wear: " + Insights.wearHint(f, now, air.value), style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -159,8 +173,10 @@ fun StatusScreen(ctl: DashboardController, state: DashboardUiState, now: Instant
             }
         }
 
-        // ---- bottom: appliances slot + tropics summary
-        Row(Modifier.fillMaxWidth().height(110.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        // ---- bottom: appliances slot + tropics summary, or the summary alone in one line
+        if (low && applianceSlot == null) Card(Modifier.fillMaxWidth(), pad = 8.dp, onClick = { state.tab = Tab.TROPICS }) {
+            FlowRow(Modifier.padding(horizontal = 6.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) { TropicsSummary(ctl, zone, now) }
+        } else Row(Modifier.fillMaxWidth().height(110.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Card(Modifier.weight(1f).fillMaxHeight(), pad = 14.dp) {
                 if (applianceSlot != null) applianceSlot()
                 else {
@@ -168,25 +184,32 @@ fun StatusScreen(ctl: DashboardController, state: DashboardUiState, now: Instant
                     Text("Washer / dryer / stove status will appear here.", style = MaterialTheme.typography.bodyMedium, color = p.faint)
                 }
             }
-            Card(Modifier.weight(1f).fillMaxHeight(), pad = 14.dp, onClick = { state.tab = Tab.TROPICS }) {
-                val list = storms.value
-                // old storm data is marked with its age and never shown in the "all clear" colour
-                val stormsSuspect = list != null && Freshness.suspect(storms, now, cfg.refresh.tropicsMinutes, TROPICS_STALE_FACTOR)
-                SectionTitle("Tropics" + if (stormsSuspect) " · as of ${Fmt.asOf(storms.updated, now, zone, cfg.clock24h)} (${Fmt.ago(storms.updated, now)}), could not refresh" else "")
-                when {
-                    list == null -> Text(storms.error ?: "Loading NHC…", style = MaterialTheme.typography.bodyMedium, color = p.faint)
-                    list.isEmpty() && stormsSuspect -> Text("No tropical cyclones when last checked - see nhc.noaa.gov", style = MaterialTheme.typography.titleMedium, color = p.watch)
-                    list.isEmpty() -> Text("No active tropical cyclones (NHC)", style = MaterialTheme.typography.titleMedium, color = p.good)
-                    else -> {
-                        val l = cfg.location
-                        val s = list.sortedBy { st -> if (l.isSet) Tropics.fromHome(st, l.lat!!, l.lon!!)?.miles ?: 1e9 else 0.0 }
-                        for (st in s.take(2)) {
-                            val rel = if (l.isSet) Tropics.fromHome(st, l.lat!!, l.lon!!) else null
-                            Text("@ ${st.typeName} ${st.name} · ${st.windMph ?: "?"} mph" + (rel?.let { " · ${it.miles.roundToInt()} mi ${it.compass}" } ?: ""),
-                                style = MaterialTheme.typography.titleMedium, color = if (st.category != null) p.warning else p.watch, maxLines = 1)
-                        }
-                    }
-                }
+            Card(Modifier.weight(1f).fillMaxHeight(), pad = 14.dp, onClick = { state.tab = Tab.TROPICS }) { TropicsSummary(ctl, zone, now) }
+        }
+    }
+}
+
+/** A heading and one or two short texts; the place it is used in puts them below or next to each other. */
+@Composable
+private fun TropicsSummary(ctl: DashboardController, zone: ZoneId, now: Instant) {
+    val p = LocalPalette.current
+    val cfg by ctl.config.collectAsState()
+    val storms by ctl.storms.collectAsState()
+    val list = storms.value
+    // old storm data is marked with its age and never shown in the "all clear" colour
+    val stormsSuspect = list != null && Freshness.suspect(storms, now, cfg.refresh.tropicsMinutes, TROPICS_STALE_FACTOR)
+    SectionTitle("Tropics" + if (stormsSuspect) " · as of ${Fmt.asOf(storms.updated, now, zone, cfg.clock24h)} (${Fmt.ago(storms.updated, now)}), could not refresh" else "")
+    when {
+        list == null -> Text(storms.error ?: "Loading NHC…", style = MaterialTheme.typography.bodyMedium, color = p.faint)
+        list.isEmpty() && stormsSuspect -> Text("No tropical cyclones when last checked - see nhc.noaa.gov", style = MaterialTheme.typography.titleMedium, color = p.watch)
+        list.isEmpty() -> Text("No active tropical cyclones (NHC)", style = MaterialTheme.typography.titleMedium, color = p.good)
+        else -> {
+            val l = cfg.location
+            val s = list.sortedBy { st -> if (l.isSet) Tropics.fromHome(st, l.lat!!, l.lon!!)?.miles ?: 1e9 else 0.0 }
+            for (st in s.take(2)) {
+                val rel = if (l.isSet) Tropics.fromHome(st, l.lat!!, l.lon!!) else null
+                Text("@ ${st.typeName} ${st.name} · ${st.windMph ?: "?"} mph" + (rel?.let { " · ${it.miles.roundToInt()} mi ${it.compass}" } ?: ""),
+                    style = MaterialTheme.typography.titleMedium, color = if (st.category != null) p.warning else p.watch, maxLines = 1)
             }
         }
     }

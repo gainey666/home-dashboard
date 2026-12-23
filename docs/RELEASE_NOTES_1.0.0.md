@@ -62,11 +62,14 @@ On first start the app asks for a city or ZIP code. Nothing is looked up before 
 * Radar shows rain and snow in the air, which is not always what reaches the ground, and it can show echoes
   that are not rain.
 * "Next advisory" on the tropics page is an estimate from the hurricane center's usual schedule.
-* The "Appliances" box on the home screen is an empty slot for your own code.
+* The "Appliances" box on the home screen is an empty slot for your own code. A window less than about 900 pixels
+  high leaves the empty box out.
 * Pollen data exists only for Europe and is hidden elsewhere.
-* The pages need a window of about 1366x768 at normal text size. In a smaller window, or with large text in a
-  small one, the home page cuts off its lowest lines, the Daily page squeezes its last columns and the Radar page
-  may leave out the wider map.
+* The pages need a screen of about 1366x768 at normal text size, a bigger one for larger text. If a weather warning
+  leaves too little room, the home page draws the clock and the current weather smaller, down to half size. In a much
+  smaller window (1024x600 with a warning, for example) that is not enough and their lowest lines are cut off. The
+  Daily page squeezes its last columns in a narrower window; at a width of 1024 they cannot be read. The Radar page
+  may leave out the wider map in a small window.
 * In some window shapes a strip at the bottom left of the Radar page stays empty: about 50 pixels high at
   1440x900, about 80 at 1280x1024, more in a window that is as tall as it is wide.
 

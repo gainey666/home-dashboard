@@ -1,8 +1,14 @@
 package homedashboard.desktop
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerButton
 import androidx.compose.ui.input.pointer.PointerButtons
 import androidx.compose.ui.input.pointer.PointerEventType
@@ -13,6 +19,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import org.jetbrains.skia.Bitmap
 import homedashboard.AirQuality
+import homedashboard.Alert
 import homedashboard.DashboardConfig
 import homedashboard.DashboardController
 import homedashboard.Forecast
@@ -43,14 +50,17 @@ class WeatherPagesTest {
     private val air: AirQuality = OpenMeteo.parseAir(recorded("openmeteo_air.json"))
 
     /** Draws a page and hands [use] the scene and a function that draws it again. */
-    private fun page(tab: Tab, width: Int, height: Int, forecast: Forecast, air: AirQuality?, textScale: Float, platform: DashboardPlatform, use: (ImageComposeScene, () -> Bitmap) -> Unit) {
+    private fun page(tab: Tab, width: Int, height: Int, forecast: Forecast, air: AirQuality?, textScale: Float, platform: DashboardPlatform,
+                     alerts: Loadable<List<Alert>> = Loadable(), slot: (@Composable () -> Unit)? = null, use: (ImageComposeScene, () -> Bitmap) -> Unit) {
         val now = forecast.current!!.time
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         val ctl = DashboardController(HomeApi(createHttpClient()), scope, null, DashboardConfig(location = HomeLocation("Tampa", 27.95, -82.46, "America/New_York"), textScale = textScale), { now })
         try {
             ctl.forecast.value = Loadable(forecast, updated = now)
             ctl.air.value = Loadable(air, updated = now)
-            val scene = ImageComposeScene(width, height, Density(1f)) { DashboardTheme(DarkPalette, textScale) { HomeDashboard(ctl, platform, DashboardUiState(tab)) } }
+            ctl.alerts.value = alerts
+            ctl.storms.value = Loadable(emptyList(), updated = now)
+            val scene = ImageComposeScene(width, height, Density(1f)) { DashboardTheme(DarkPalette, textScale) { HomeDashboard(ctl, platform, DashboardUiState(tab), slot) } }
             val began = System.nanoTime()
             use(scene) { repeat(5) { scene.render(System.nanoTime() - began).close(); Thread.sleep(30) }; Bitmap.makeFromImage(scene.render(System.nanoTime() - began)) }
             scene.close()
@@ -144,10 +154,81 @@ class WeatherPagesTest {
         }
     }
 
+    /** What a drawn home page shows of its two big cards. */
+    private class HomeCards(val clockLine: Pair<Int, Int>, val rainLine: Pair<Int, Int>?, val wearLine: Pair<Int, Int>, val bottomRow: Int)
+
+    /** Finds the cards by the colour of their background, and in them the lowest line of text: width and height in pixels. */
+    private fun homeCards(width: Int, height: Int, alerts: Loadable<List<Alert>>): HomeCards {
+        var cards: HomeCards? = null
+        page(Tab.HOME, width, height, forecast, air, 1f, DesktopPlatform(log), alerts) { _, draw ->
+            val page = draw()
+            // a column inside the right edge of all cards, where no text is; from the bottom up: tropics, the next hours, clock and weather
+            val panels = page.rows(width - 26..width - 26, 0 until height) { r, g, b -> r == 0x13 && g == 0x18 && b == 0x20 }.runs()
+            val card = panels[panels.size - 3]
+            val split = 16 + ((width - 46) * 0.44).toInt()
+            fun box(xs: IntRange, ys: IntRange, colour: (Int, Int, Int) -> Boolean) = xs.filter { x -> ys.any { y -> page.has(x, y, colour) } }.let { it.last() - it.first() + 1 to ys.count() }
+            val light = { r: Int, g: Int, b: Int -> r > 170 && g > 170 && b > 170 }
+            fun lastLine(xs: IntRange) = box(xs, page.rows(xs, card, light).runs().last(), light)
+            val weather = split + 26..width - 30
+            val blue = { r: Int, g: Int, b: Int -> r < 130 && g in 110..190 && b > 200 }
+            val rain = page.rows(weather, card, blue).runs().lastOrNull { it.count() > 4 }
+            cards = HomeCards(lastLine(28..split - 14), rain?.let { box(weather, it, blue) }, lastLine(weather), panels.last().count())
+        }
+        return cards!!
+    }
+
+    /**
+     * The clock and the weather get the height that the rest of the home page leaves them. In a laptop window with a
+     * warning that is less than they need: they must get smaller then. They used to lose their lower lines (the hint
+     * about rain, the sunrise, with old data even the date and the wind).
+     */
+    @Test fun homePageLosesNoLineInALaptopWindow() {
+        val now = forecast.current!!.time
+        fun warnings(n: Int) = (1..n).map { Alert("w$it", "Flood Warning", "Flood Warning for the test", "", "Severe", "Likely", "Expected", "Test County", "", "", null, null, null, "NWS Test", "") }
+        for ((name, alerts) in listOf(
+            "no warning" to Loadable(warnings(0), updated = now),
+            "one warning" to Loadable(warnings(1), updated = now),
+            "six warnings, not refreshed for 3 hours" to Loadable(warnings(6), error = "No network connection", updated = now.minusSeconds(3 * 3600)),
+        )) {
+            val whole = homeCards(1366, 1200, alerts)   // room for everything at full size
+            for ((window, least) in listOf((1366 to 768) to 0.7, (1366 to 700) to 0.5, DEFAULT_WINDOW to 0.9)) {   // 700: maximised on a screen of 768
+                val shown = homeCards(window.first, window.second, alerts)
+                fun check(line: String, now: Pair<Int, Int>?, full: Pair<Int, Int>?): Double {
+                    assertTrue(now != null && full != null, "$name, $window: $line is missing")
+                    val scale = now.first.toDouble() / full.first
+                    assertTrue(scale in least..1.01, "$name, $window: $line is drawn at ${(scale * 100).toInt()} % of its size, or is another line")
+                    assertTrue(abs(now.second - full.second * scale) <= 2, "$name, $window: $line is cut off (${now.second} pixels high, ${full.second} at full size, scale $scale)")
+                    return scale
+                }
+                check("the last line of the clock (sunrise, sunset, moon)", shown.clockLine, whole.clockLine)
+                val rain = check("the line about rain", shown.rainLine, whole.rainLine)
+                val wear = check("the last line of the weather (what to wear)", shown.wearLine, whole.wearLine)
+                assertEquals(rain, wear, 0.02, "$name, $window: the last two lines of the weather have different scales")
+            }
+        }
+    }
+
+    /** The empty appliances box is left out of a low window. An app that fills it keeps it, whatever the height. */
+    @Test fun appliancesBoxGoesFirstUnlessItIsUsed() {
+        val quiet = Loadable(emptyList<Alert>(), updated = forecast.current!!.time)
+        assertTrue(homeCards(DEFAULT_WINDOW.first, DEFAULT_WINDOW.second, quiet).bottomRow in 106..110, "a row with two boxes")   // less the rounded corners
+        assertTrue(homeCards(1366, 768, quiet).bottomRow in 30..60, "the summary of the tropics alone, in one line")
+        page(Tab.HOME, 1366, 768, forecast, air, 1f, DesktopPlatform(log), quiet, slot = { Box(Modifier.fillMaxSize().background(Color.Magenta)) }) { _, draw ->
+            val page = draw()
+            val magenta = (0 until 1366 * 768).count { page.has(it % 1366, it / 1366) { r, g, b -> r == 255 && g == 0 && b == 255 } }
+            assertTrue(magenta > 600 * 80, "the filled appliances box is gone or too small ($magenta pixels)")
+        }
+    }
+
     /** An exception while a page is drawn closes the app. The hourly graph threw one at 800 x 480, and at 1024 x 768 with large text. */
     @Test fun everyPageCanBeDrawnInASmallWindow() {
         for ((w, h) in listOf(1024 to 600, 800 to 480, 480 to 800, 320 to 160)) for (scale in listOf(1f, 1.6f)) for (tab in Tab.entries)
             try { page(tab, w, h, forecast, air, scale, DesktopPlatform(log)) { _, draw -> draw() } }
             catch (e: Exception) { throw AssertionError("$tab in a window of $w x $h with text at ${(scale * 100).toInt()} %: $e", e) }
+    }
+
+    private companion object {
+        /** Inside of a window of 1600 x 940 (the size of the app's window when it is not maximised) on Windows. */
+        val DEFAULT_WINDOW = 1584 to 901
     }
 }

@@ -26,16 +26,19 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
@@ -112,14 +115,28 @@ object Fmt {
     }
 }
 
+/** [shrink]: content that is too high for the card is drawn smaller instead of being cut off. For a card with a given size. */
 @Composable
-fun Card(modifier: Modifier = Modifier, pad: Dp = 16.dp, border: Color? = null, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+fun Card(modifier: Modifier = Modifier, pad: Dp = 16.dp, border: Color? = null, onClick: (() -> Unit)? = null, shrink: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     val p = LocalPalette.current
     val shape = RoundedCornerShape(14.dp)
     var m = modifier.background(p.panel, shape)
     if (border != null) m = m.border(2.dp, border, shape)
     if (onClick != null) m = m.clickable(onClick = onClick)
-    Column(m.padding(pad), content = content)
+    m = m.padding(pad)
+    Column(if (shrink) m.shrinkToHeight() else m, content = content)
+}
+
+/** Content that needs more height than there is gets drawn smaller as a whole, down to half size, instead of losing its last lines. */
+private fun Modifier.shrinkToHeight(): Modifier = layout { content, room ->
+    val scale = if (!room.hasBoundedHeight || !room.hasBoundedWidth) 1f
+        else (room.maxHeight / content.minIntrinsicHeight(room.maxWidth).coerceAtLeast(1).toFloat()).coerceIn(0.5f, 1f)
+    if (scale == 1f) content.measure(room).let { layout(it.width, it.height) { it.place(0, 0) } }
+    else {
+        // measured with the room that it has at full size, then drawn with that scale
+        val full = content.measure(Constraints.fixed((room.maxWidth / scale).roundToInt(), (room.maxHeight / scale).roundToInt()))
+        layout(room.maxWidth, room.maxHeight) { full.placeWithLayer(0, 0) { scaleX = scale; scaleY = scale; transformOrigin = TransformOrigin(0f, 0f) } }
+    }
 }
 
 @Composable

@@ -203,10 +203,13 @@ National Weather Service asks apps to identify themselves. It is the same for ev
 * Linux has only had a smoke test: on one Raspberry Pi (arm64, Ubuntu 24.04, OpenJDK 17) the portable package
   loaded live data and drew every page without a display, and its window opened on a virtual display with
   software rendering. It has not been run on a real screen there, and Linux x64 has not been tried at all.
-* The pages need a window of about 1366x768 at normal text size. In a smaller window, or with large text in a small
-  one, the home page cuts off its lowest lines, the Daily page squeezes its last columns and the Radar page may
-  leave out the wider map.
-* The "Appliances" box on the status screen is an empty slot for your own code; it shows a placeholder.
+* The pages need a screen of about 1366x768 at normal text size, a bigger one for larger text. If a weather warning
+  leaves too little room, the status screen draws the clock and the current weather smaller, down to half size. In a
+  much smaller window (1024x600 with a warning, for example) that is not enough and their lowest lines are cut off.
+  The Daily page squeezes its last columns in a narrower window; at a width of 1024 they cannot be read. The Radar
+  page may leave out the wider map in a small window.
+* The "Appliances" box on the status screen is an empty slot for your own code; it shows a placeholder. A window
+  less than about 900 pixels high leaves the empty box out.
 * "Next advisory" on the tropics page is an estimate from the hurricane center's usual schedule.
 * Pollen data only exists for Europe, so it is hidden elsewhere.
 
