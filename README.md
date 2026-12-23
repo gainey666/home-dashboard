@@ -121,8 +121,8 @@ Packages:
 
 The results land in `desktop/build/dist` and `desktop/build/portable`.
 
-These packages bundle third-party software (a Java runtime in the Windows zip; Kotlin, Compose/Skia, Ktor,
-OkHttp, kotlinx, JNA and slf4j in both). [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) lists every bundled
+These packages bundle third-party software (a Java runtime with Microsoft's C and C++ runtime files in the
+Windows zip; Kotlin, Compose/Skia, Ktor, OkHttp, kotlinx, JNA and slf4j in both). [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) lists every bundled
 library with its licence and says where the full texts are. The build puts it and `LICENSE` into the Windows zip
 and the portable package (not into the bare app folder). If you pass a package on to others, keep those two files
 with it, add the licence texts that the notices only link to, and for the Windows zip say which JDK you built it
