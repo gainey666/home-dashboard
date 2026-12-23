@@ -27,6 +27,10 @@ licence file inside its jar where the POM names none (SLF4J). Versions change wh
 The portable bundle always holds the Skiko native libraries for Linux x64 and Linux arm64, plus the one for the
 system it was built on (Windows x64 when built on Windows).
 
+**File names.** The names below are those in the `lib` folder of the portable bundle. In the Windows package the jars
+are in the `app` folder and every name has a hash added at its end: `jna-<version>.jar` is
+`jna-<version>-<hash>.jar` there.
+
 ## Licence texts
 
 | Licence | Full text |
@@ -144,7 +148,7 @@ Licence: Apache License 2.0. Project: https://github.com/ktorio/ktor
 
 ### OkHttp and Okio (Square)
 
-Licence: Apache License 2.0; OkHttp also carries the Public Suffix List, see below. Project: https://github.com/square/okhttp , https://github.com/square/okio
+Licence: Apache License 2.0; OkHttp also carries the Public Suffix List, see below. Project: https://github.com/lysine-dev/okhttp , https://github.com/lysine-dev/okio (both formerly under github.com/square)
 
 | Maven coordinates | Version |
 |---|---|
@@ -184,6 +188,7 @@ Licence: MIT License. Project: https://www.slf4j.org/license.html
 
 Each `skiko-awt-runtime-<platform>-<version>.jar` holds one native library (`libskiko-linux-x64.so`,
 `libskiko-linux-arm64.so` or `skiko-windows-x64.dll`; the Windows jar also has the ICU data file `icudtl.dat`).
+In the Windows package the library and the data file lie next to the jars instead, and that jar is empty.
 JetBrains builds it from Skia together with the libraries Skia needs. **The Skiko jars carry no notice file for
 those**, so this table was made by hand for Skiko 0.8.18:
 
