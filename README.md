@@ -47,8 +47,9 @@ Alerts, the radar and the tropics page only cover the United States and nearby w
 worldwide. For a place outside the US the Alerts and Radar pages say so and the app stops asking for them.
 
 When a refresh fails, the last data stays on screen with a warning that says how old it is. The home screen
-shows a strip ("Alerts not updated since ...") whenever the alert list is not current. A failed fetch is tried
-again after a minute, then at growing gaps up to the normal interval.
+shows a strip ("Alerts not updated since ...") whenever the alert list is not current. Alerts whose end time
+has passed since then are left out of the banner and of the count and colour of the Alerts tab, and are marked
+"Ended" in the list. A failed fetch is tried again after a minute, then at growing gaps up to the normal interval.
 
 ## Radar
 
@@ -57,7 +58,9 @@ The Radar page shows two maps with home in the middle (a blue marker labelled "H
 at 250 miles. Both play the same loop: up to seven pictures from the last hour, ten minutes apart, ending with
 the newest one, which stays on screen a little longer before the loop cuts back to the oldest. The time of the
 newest picture and its age are written next to the maps, in the time zone of your location. The page arranges
-itself for the window: maps side by side on a wide screen, one above the other on an upright one.
+itself for the window: maps side by side on a wide screen, one above the other on an upright one. In squarer
+windows (1920x1200 or 1280x1024, for example) the time and the loop marks sit under the close map and the colour
+key under the wider one.
 
 * **Source**: the MRMS base-reflectivity mosaic of NOAA / the US National Weather Service, fetched as map
   pictures (WMS) from `opengeo.ncep.noaa.gov`. The background map is USGS Topo from The National Map
@@ -113,9 +116,11 @@ Packages:
 The results land in `desktop/build/dist` and `desktop/build/portable`.
 
 These packages bundle third-party software (a Java runtime in the Windows zip; Kotlin, Compose/Skia, Ktor,
-OkHttp, kotlinx, JNA and slf4j in both). This repository has no third-party notices file yet, so if you pass a
-built package on to others, add the licence notices of those components yourself. No built packages are
-published here.
+OkHttp, kotlinx, JNA and slf4j in both). [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) lists every bundled
+library with its licence and says where the full texts are. The build puts it and `LICENSE` into the Windows zip
+and the portable package (not into the bare app folder). If you pass a package on to others, keep those two files
+with it, add the licence texts that the notices only link to, and for the Windows zip say which JDK you built it
+with. No built packages are published here.
 
 Install from a package:
 
@@ -183,24 +188,61 @@ National Weather Service asks apps to identify themselves. It is the same for ev
 
 ## Known limits
 
-* The Linux and Raspberry Pi builds have not been properly tested.
+* Linux has only had a smoke test: on one Raspberry Pi (arm64, Ubuntu 24.04, OpenJDK 17) the portable package
+  loaded live data and drew every page without a display, and its window opened on a virtual display with
+  software rendering. It has not been run on a real screen there, and Linux x64 has not been tried at all.
 * The "Appliances" box on the status screen is an empty slot for your own code; it shows a placeholder.
 * "Next advisory" on the tropics page is an estimate from the hurricane center's usual schedule.
 * Pollen data only exists for Europe, so it is hidden elsewhere.
 
 ## Credits
 
-* Weather, air quality and geocoding: [Open-Meteo](https://open-meteo.com/) (data under CC BY 4.0).
-  Open-Meteo's free API is for non-commercial use; see [their terms](https://open-meteo.com/en/terms) before
-  using this app for anything commercial. The MIT licence covers this code, not the data services.
-* Place names in the city search: [GeoNames](https://www.geonames.org/), CC BY 4.0, served through Open-Meteo.
-* Alerts, US forecasts and tropical storm data: NOAA, the US National Weather Service and the National
-  Hurricane Center. This project is not affiliated with or endorsed by NOAA.
-* Radar imagery: NOAA / National Weather Service MRMS base reflectivity (public domain). Radar base map:
-  U.S. Geological Survey, The National Map (public domain). Not affiliated with or endorsed by NOAA or USGS.
-* News: the default feeds (NPR, BBC) belong to their publishers and are offered by them for personal use.
-  Check each publisher's terms before any other use, or replace the feeds in Settings.
-* Built with Kotlin, Compose Multiplatform, Ktor, OkHttp, kotlinx.serialization and JNA.
+The MIT licence covers this code, not the data. Each service below has its own terms, which can change; the
+links go to the service's own page. Checked in December 2026.
+
+* Weather, air quality and geocoding: [Weather data by Open-Meteo.com](https://open-meteo.com/), under
+  [CC BY 4.0](https://open-meteo.com/en/licence).
+  The free API is for non-commercial use only, with limits of 10,000 calls a day, 5,000 an hour and 600 a
+  minute; a site or app with advertising or subscriptions counts as commercial and needs their paid plan. See
+  [their terms](https://open-meteo.com/en/terms). With default settings one install sends roughly 120 requests
+  a day (forecast every 15 minutes, air quality every hour).
+  Their licence page also asks for a link to Open-Meteo next to where the data is shown. The app names
+  Open-Meteo in Settings and on the first-start page, but **does not yet show that credit on the weather
+  screens**; if you show the app in public, add the credit yourself.
+* Place names in the city search: [GeoNames](https://www.geonames.org/), Creative Commons Attribution, served
+  through Open-Meteo.
+* Alerts, US forecasts and tropical storm data: NOAA, the US National Weather Service (`api.weather.gov`) and
+  the National Hurricane Center. The weather service describes its API data as open data, free to use for any
+  purpose, asks every app to send a User-Agent that identifies it, and does not publish its rate limit
+  ([API documentation](https://www.weather.gov/documentation/services-web-api)). NWS material is in the public
+  domain unless marked otherwise, must not be changed and then presented as official, and the NWS name and
+  emblem must not be used in a way that suggests endorsement ([NWS disclaimer](https://www.weather.gov/disclaimer)).
+  This project is not affiliated with or endorsed by NOAA or the NWS.
+* Radar imagery: NOAA / National Weather Service MRMS base reflectivity, from NOAA's map server
+  `opengeo.ncep.noaa.gov`. The service lists no fees and no access constraints and has no terms page of its own,
+  so this project goes by the NWS disclaimer above. The app draws distance rings, labels and a home marker over
+  the pictures, blends one into the next, and turns them grey when they are not current. What you see on the page
+  is therefore not an official product.
+* Radar base map: USGS Topo from The National Map. Map services and data available from U.S. Geological Survey,
+  National Geospatial Program; they are [free and in the public domain](https://www.usgs.gov/faqs/what-are-terms-uselicensing-map-services-and-data-national-map),
+  and USGS asks for that credit line. In the dark theme the app inverts the colours of the map. Not affiliated
+  with or endorsed by USGS.
+* News: the default feeds belong to their publishers.
+  * NPR allows its feeds on a personal site or in a personal application, for noncommercial use: unchanged, with
+    "NPR" named next to them and links that lead straight to the story. See "Content Feeds" and "Use of Content"
+    in [NPR's terms of use](https://www.npr.org/about-npr/179876898/terms-of-use).
+  * The BBC allows its News feed for personal use if it is not changed and is credited as "BBC News" with a
+    link nearby; business use needs the BBC's permission. See section 15 of the
+    [BBC terms](https://www.bbc.co.uk/usingthebbc/terms-of-use/#15metadataandrssfeeds).
+  * The National Hurricane Center and Storm Prediction Center feeds are NWS material (see above).
+
+  What the app does with them: every headline stands with the name of its feed and opens the publisher's page when
+  you click it. Headlines and summaries are shown as plain text, long ones are cut, and tracking parameters are
+  removed from the links; read strictly, "unchanged" may not allow even that. The default name of the BBC feed is
+  "BBC World", not the "BBC News" the BBC asks for. Anything beyond personal use is between you and the publisher:
+  check their terms, or replace the feeds in Settings.
+* Built with Kotlin, Compose Multiplatform, Ktor, OkHttp, kotlinx.serialization and JNA. Full list and
+  licences: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 * The Gradle wrapper files (`gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.jar`) come from the
   [Gradle](https://gradle.org/) project and are under the Apache License 2.0.
 
