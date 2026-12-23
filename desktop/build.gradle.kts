@@ -41,6 +41,8 @@ val portableBundle by tasks.registering(Sync::class) {
     from(portableRuntime) { into("lib") }
     from("packaging")
     from("icons/home-dashboard.png")
+    // a package that is passed on must carry the licence and the notices of what it bundles
+    from(rootProject.files("LICENSE", "THIRD_PARTY_NOTICES.md"))
 }
 val portableTar by tasks.registering(Tar::class) {
     dependsOn(portableBundle)
@@ -83,6 +85,7 @@ val windowsZip by tasks.registering(Zip::class) {
     from(layout.buildDirectory.dir("compose/binaries/main/app")) { include("HomeDashboard/**") }
     from("packaging") { include("install_windows.ps1"); into("HomeDashboard") }
     from("icons/home-dashboard.ico") { into("HomeDashboard") }
+    from(rootProject.files("LICENSE", "THIRD_PARTY_NOTICES.md")) { into("HomeDashboard") }
 }
 
 tasks.test {
