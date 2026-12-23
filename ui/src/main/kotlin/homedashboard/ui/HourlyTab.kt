@@ -45,6 +45,8 @@ import homedashboard.Units
 import homedashboard.WeatherCodes
 import java.time.Instant
 import java.time.ZoneId
+import kotlin.math.abs
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 /** Scrollable hourly graph: temperature + feels-like, precip chance + amount, wind + gusts (with direction). */
@@ -86,6 +88,9 @@ fun HourlyTab(ctl: DashboardController, now: Instant) {
 /** Not a CompositionLocal read inside DrawScope: the graph scales with the window instead. */
 private const val LocalScaleValue = 1f
 
+/** Pixels between a line of the graph and the number that belongs to it. */
+private const val NUMBER_GAP = 7f
+
 @Composable
 private fun Legend(label: String, c: Color) {
     Row {
@@ -125,8 +130,10 @@ private fun DrawScope.drawHourly(hrs: List<Hour>, u: Units, zone: ZoneId, h24: B
     // ---- temperature + feels-like
     val temps = hrs.flatMap { listOfNotNull(it.temp, it.feels) }
     if (temps.isNotEmpty()) {
-        val lo = temps.min() - 2; val hi = temps.max() + 2
-        fun y(v: Double) = tempTop + tempH * (1 - ((v - lo) / (hi - lo)).toFloat())
+        // the scale keeps room for a number above the highest value (under the icons) and one below the lowest
+        val room = min(tm.measure("0", label).size.height + NUMBER_GAP, tempH / 4)
+        val lo = temps.min(); val span = (temps.max() - lo).coerceAtLeast(4.0)
+        fun y(v: Double) = tempTop + room + (tempH - 2 * room) * (1 - ((v - lo) / span).toFloat())
         drawLine(p.line, Offset(0f, tempTop + tempH), Offset(size.width, tempTop + tempH), 1f)
         fun series(get: (Hour) -> Double?, c: Color, w: Float, dashed: Boolean) {
             val path = Path(); var started = false
@@ -138,12 +145,19 @@ private fun DrawScope.drawHourly(hrs: List<Hour>, u: Units, zone: ZoneId, h24: B
         }
         series({ it.feels }, p.feels, 3f, true)
         series({ it.temp }, p.temp, 4.5f, false)
+        fun number(i: Int, v: Double, above: Boolean, style: TextStyle) = tm.measure("${v.roundToInt()}°", style).let {
+            drawText(it, topLeft = Offset(x(i) - it.size.width / 2f, if (above) y(v) - NUMBER_GAP - it.size.height else y(v) + NUMBER_GAP))
+        }
         hrs.forEachIndexed { i, hr ->
             val t = hr.temp ?: return@forEachIndexed
             if (i % 3 == 0) {
                 drawCircle(p.temp, 5f, Offset(x(i), y(t)))
-                text("${t.roundToInt()}°", Offset(x(i) - 12, y(t) - 26), label)
-                hr.feels?.let { fl -> if ((fl - t).let { d -> d > 2 || d < -2 }) text("${fl.roundToInt()}°", Offset(x(i) - 12, y(fl) + 6), TextStyle(color = p.feels, fontSize = 12.sp * k)) }
+                // the higher value has its number above its line, the lower one below: both lines are between the two
+                // numbers, so these never meet, and neither line runs through one
+                val fl = hr.feels
+                val feelsWarmer = fl != null && fl > t
+                number(i, t, above = !feelsWarmer, label)
+                if (fl != null && abs(fl - t) > 2) number(i, fl, above = feelsWarmer, TextStyle(color = p.feels, fontSize = 12.sp * k))
             }
         }
     }
