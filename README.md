@@ -211,3 +211,9 @@ made-up pictures; no radar or map imagery is stored in the repository apart from
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
+
+## Support
+
+If this is useful to you, you can support the work on [Patreon](https://www.patreon.com/c/gainey666) or leave a [one-time tip](https://streamlabs.com/gainey666/tip).
+
+Donations are optional and do not unlock anything in the app.
