@@ -1,4 +1,6 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+import org.jetbrains.compose.desktop.application.tasks.AbstractJPackageTask
+import java.util.TimeZone
 
 plugins {
     kotlin("jvm")
@@ -75,6 +77,13 @@ compose.desktop {
             linux { iconFile.set(project.file("icons/home-dashboard.png")) }
         }
     }
+}
+
+// The packaging plugin writes one jar itself (Skiko without its native files) and stamps it with the clock time of this PC.
+// Written in UTC it does not tell the time zone; all other archives have a fixed time (see ../build.gradle.kts).
+tasks.withType<AbstractJPackageTask>().configureEach {
+    doFirst { TimeZone.setDefault(TimeZone.getTimeZone("UTC")) }
+    doLast { TimeZone.setDefault(null) }   // back to the time zone of the PC
 }
 
 // ---- Windows app image as a zip (after createDistributable)
