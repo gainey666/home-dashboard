@@ -52,10 +52,12 @@ again after a minute, then at growing gaps up to the normal interval.
 
 ## Radar
 
-The Radar page shows two maps with home in the middle (marked with a ring): one about 190 miles (300 km) across
-and one about 1,120 miles (1,800 km) across. Both play the same loop: up to seven pictures from the last hour,
-ten minutes apart, ending with the newest one, which stays on screen a little longer. The time of the newest
-picture and its age are written next to the maps, in the time zone of your location.
+The Radar page shows two maps with home in the middle (a blue marker labelled "Home"): one about 190 miles
+(300 km) across with distance rings at 25 and 50 miles, and one about 1,120 miles (1,800 km) across with a ring
+at 250 miles. Both play the same loop: up to seven pictures from the last hour, ten minutes apart, ending with
+the newest one, which stays on screen a little longer before the loop cuts back to the oldest. The time of the
+newest picture and its age are written next to the maps, in the time zone of your location. The page arranges
+itself for the window: maps side by side on a wide screen, one above the other on an upright one.
 
 * **Source**: the MRMS base-reflectivity mosaic of NOAA / the US National Weather Service, fetched as map
   pictures (WMS) from `opengeo.ncep.noaa.gov`. The background map is USGS Topo from The National Map
@@ -63,15 +65,19 @@ picture and its age are written next to the maps, in the time zone of your locat
 * **Coverage**: the contiguous United States, Alaska, Hawaii, Puerto Rico and Guam. Near the edge of an area
   (the Canadian border, for example) part of the wide map stays empty. Elsewhere the page says that there is no
   radar and downloads nothing.
-* **When it downloads**: only while the Radar page is on screen, every 5 minutes (adjustable in Settings).
+* **When it downloads**: only while the Radar page is on screen, every 5 minutes (5 to 10 in Settings; a longer
+  interval in `config.json` is treated as 10).
   Opening the page loads about 1.4 MB the first time, most of it the two background maps; after that a refresh
   fetches the list of picture times and one new picture per map, about 0.1 MB with a lot of rain on the map and
   less otherwise (measured on one rainy evening). A failed download is tried again after a minute, like
   everything else.
-* **Old pictures never look live**: if a refresh fails, or the radar service itself has nothing newer than
-  20 minutes, the loop stops on the newest picture, the rain turns grey and a bar says how old it is.
+* **Old pictures never look live**: if a refresh fails or is overdue, or the newest picture is more than
+  20 minutes old, the loop stops on the newest picture, the rain turns grey and a bar says how old it is and
+  why. The radar service is only named as the cause when the picture was already that old when it was fetched.
 * **Memory**: at most 8 pictures per map are kept, each decoded once and freed as soon as it leaves the loop.
   Closing the page frees all of them.
+* **Without a graphics card** (software rendering): the dark map and the grey "not current" picture are
+  prepared once instead of on every screen frame, so the page costs about as much to draw as the others.
 * **Off switch**: Settings → Radar hides the tab; nothing is downloaded for it then.
 
 Radar shows rain and snow in the air, which is not always what reaches the ground, and it can show echoes that
