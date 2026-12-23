@@ -83,7 +83,7 @@ object Insights {
                 hi >= 78 -> "Shorts & T-shirt weather"
                 else -> "T-shirt, maybe long sleeves"
             }
-            if (lo < 62 && hi >= 78) parts[parts.lastIndex] = parts.last() + " (warming to ${hi.roundToInt()}°F feels-like)"
+            if (lo < 62 && hi >= 78) parts[parts.lastIndex] = parts.last() + " (warming to ${UnitConv.tempFromF(hi, u.temperature).roundToInt()}${u.tempLabel} feels-like)"
         }
         val wet = next.filter { (it.pop ?: 0) >= 40 || UnitConv.precipToInch(it.precip ?: 0.0, u.precipitation) >= 0.02 }
         if (wet.isNotEmpty()) {
@@ -91,7 +91,7 @@ object Insights {
             parts += "Bring an umbrella (${first.pop ?: "?"}% at ${DateTimeFormatter.ofPattern("h a", Locale.US).withZone(f.zone).format(first.time)})"
         }
         val gust = next.mapNotNull { it.gust ?: it.wind }.maxOrNull()?.let { UnitConv.windToMph(it, u.wind) }
-        if (gust != null && gust >= 30) parts += "Windy (gusts ${gust.roundToInt()} mph)"
+        if (gust != null && gust >= 30) parts += "Windy (gusts ${UnitConv.windFromMph(gust, u.wind).roundToInt()} ${u.windLabel})"
         val uv = (next.mapNotNull { it.uv } + listOfNotNull(air?.uv)).maxOrNull()
         if (uv != null && uv >= 6) parts += "Sunscreen (UV ${uv.roundToInt()})"
         air?.usAqi?.let { if (it > 100) parts += "Air quality ${AirText.aqiLabel(it).lowercase()} (AQI $it)" }

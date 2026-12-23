@@ -10,6 +10,8 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.client.statement.readRawBytes
 import io.ktor.http.HttpHeaders
 import io.ktor.http.isSuccess
+import kotlinx.coroutines.CancellationException
+import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 /** OkHttp engine. No cookies, no cache, no telemetry. */
@@ -35,20 +37,27 @@ class HttpError(val code: Int, msg: String) : Exception(msg)
  * The same User-Agent is sent everywhere: app name + project page (the contact api.weather.gov asks for).
  * It is identical for every install: no e-mail, no install id.
  */
-class HomeApi(private val http: HttpClient, private val userAgent: String = USER_AGENT) {
+open class HomeApi(private val http: HttpClient, private val userAgent: String = USER_AGENT) {
     companion object {
         const val USER_AGENT = "home-dashboard (github.com/gainey666/home-dashboard)"
     }
 
     private suspend fun get(url: String, accept: String? = null): HttpResponse {
-        val r = http.get(url) {
-            header(HttpHeaders.UserAgent, userAgent)
-            if (accept != null) header(HttpHeaders.Accept, accept)
+        val host = url.substringAfter("://").substringBefore('/')
+        val r = try {
+            http.get(url) {
+                header(HttpHeaders.UserAgent, userAgent)
+                if (accept != null) header(HttpHeaders.Accept, accept)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: IOException) {
+            throw IOException(NetErrors.describe(e, host), e)
         }
         if (!r.status.isSuccess()) {
             val body = runCatching { r.bodyAsText().take(300) }.getOrDefault("")
             val detail = runCatching { lenientJson.parseToJsonElement(body).let { it["detail"].str() ?: it["reason"].str() } }.getOrNull()
-            throw HttpError(r.status.value, "HTTP ${r.status.value} from ${url.substringAfter("://").substringBefore('/')}" + (detail?.let { ": $it" } ?: ""))
+            throw HttpError(r.status.value, "HTTP ${r.status.value} from $host" + (detail?.let { ": $it" } ?: ""))
         }
         return r
     }
@@ -66,7 +75,7 @@ class HomeApi(private val http: HttpClient, private val userAgent: String = USER
         return p
     }
 
-    suspend fun forecast(cfg: DashboardConfig): Forecast {
+    open suspend fun forecast(cfg: DashboardConfig): Forecast {
         val lat = cfg.location.lat ?: error("Location not set")
         val lon = cfg.location.lon ?: error("Location not set")
         return if (cfg.weatherSource == "nws") {
@@ -84,10 +93,10 @@ class HomeApi(private val http: HttpClient, private val userAgent: String = USER
         }
     }
 
-    suspend fun air(lat: Double, lon: Double): AirQuality = OpenMeteo.parseAir(text(OpenMeteo.airUrl(lat, lon)))
-    suspend fun alerts(lat: Double, lon: Double): List<Alert> = AlertSort.sort(Nws.parseAlerts(text(Nws.alertsUrl(lat, lon), "application/geo+json")))
-    suspend fun storms(): List<Storm> = Tropics.parseCurrentStorms(text(Tropics.CURRENT_STORMS_URL))
-    suspend fun outlook(): List<Outlook> = Tropics.parseOutlook(text(Tropics.GTWO_URL))
-    suspend fun geocode(query: String): List<Place> = OpenMeteo.parseGeocode(text(OpenMeteo.geocodeUrl(query)))
-    suspend fun feed(f: Feed, max: Int): List<NewsItem> = Feeds.parse(f.name, text(f.url, "application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.5"), max)
+    open suspend fun air(lat: Double, lon: Double): AirQuality = OpenMeteo.parseAir(text(OpenMeteo.airUrl(lat, lon)))
+    open suspend fun alerts(lat: Double, lon: Double): List<Alert> = AlertSort.sort(Nws.parseAlerts(text(Nws.alertsUrl(lat, lon), "application/geo+json")))
+    open suspend fun storms(): List<Storm> = Tropics.parseCurrentStorms(text(Tropics.CURRENT_STORMS_URL))
+    open suspend fun outlook(): List<Outlook> = Tropics.parseOutlook(text(Tropics.GTWO_URL))
+    open suspend fun geocode(query: String): List<Place> = OpenMeteo.parseGeocode(text(OpenMeteo.geocodeUrl(query)))
+    open suspend fun feed(f: Feed, max: Int): List<NewsItem> = Feeds.parse(f.name, text(f.url, "application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.5"), max)
 }

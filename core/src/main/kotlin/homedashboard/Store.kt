@@ -25,14 +25,20 @@ class JsonFile<T>(val file: File, private val ser: KSerializer<T>, private val d
         default()
     }
 
+    /** Null = saved. Otherwise a message for the user: what is on screen is not on disk. */
     @Synchronized
-    fun save(v: T) {
-        runCatching {
-            file.parentFile?.mkdirs()
-            val tmp = File(file.path + ".tmp")
-            tmp.writeText(prettyJson.encodeToString(ser, v))
-            Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING)
-        }
+    fun save(v: T): String? = try {
+        file.parentFile?.mkdirs()
+        val tmp = File(file.path + ".tmp")
+        tmp.writeText(prettyJson.encodeToString(ser, v))
+        Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        null
+    } catch (e: Exception) {
+        "$SAVE_FAILED ${file.name} (${(e.message ?: e.javaClass.simpleName).take(80)}); changes will be lost when the app closes"
+    }
+
+    companion object {
+        const val SAVE_FAILED = "Could not save"
     }
 }
 

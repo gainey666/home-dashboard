@@ -19,7 +19,7 @@ data class Alert(
     val sender: String,
     val url: String,
 ) {
-    val level: AlertLevel get() = AlertLevel.of(event)
+    val level: AlertLevel get() = AlertLevel.of(event, severity, urgency)
     val hazard: Hazard get() = Hazard.of(event)
 }
 
@@ -28,16 +28,24 @@ enum class AlertLevel(val label: String) {
     WARNING("Warning"), WATCH("Watch"), ADVISORY("Advisory"), STATEMENT("Statement"), OTHER("Alert");
 
     companion object {
-        fun of(event: String): AlertLevel {
+        /**
+         * Mostly from the event name. Events without one of the usual endings ("Evacuation Immediate") would
+         * otherwise rank last and never notify, so urgent ones are treated as warnings.
+         */
+        fun of(event: String, severity: String = "", urgency: String = ""): AlertLevel {
             val e = event.lowercase()
             return when {
                 e.endsWith("warning") || e.contains("emergency") -> WARNING
                 e.endsWith("watch") -> WATCH
                 e.endsWith("advisory") -> ADVISORY
                 e.endsWith("statement") || e.endsWith("outlook") || e.endsWith("message") -> STATEMENT
+                "immediate" in e || "evacuat" in e -> WARNING
+                severity.lowercase() in URGENT_SEVERITY && urgency.equals("immediate", ignoreCase = true) -> WARNING
                 else -> OTHER
             }
         }
+
+        private val URGENT_SEVERITY = setOf("extreme", "severe")
     }
 }
 
@@ -85,6 +93,9 @@ object AlertSort {
 
     /** Same event re-issued for several zones/segments shows once (keeps the first after sorting). */
     fun dedupe(alerts: List<Alert>): List<Alert> = sort(alerts).distinctBy { it.event to it.headline }
+
+    /** Without alerts that have already ended. Used when the list could not be refreshed and may be old. */
+    fun stillActive(alerts: List<Alert>, now: Instant): List<Alert> = alerts.filter { it.ends == null || it.ends.isAfter(now) }
 
     /** Warnings not notified before (by id). */
     fun newWarnings(alerts: List<Alert>, seen: Set<String>): List<Alert> =

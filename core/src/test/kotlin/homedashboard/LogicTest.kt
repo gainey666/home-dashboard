@@ -174,4 +174,77 @@ class LogicTest {
         assertEquals("mph", c.units.wind); assertEquals("fahrenheit", c.units.temperature); assertEquals("inch", c.units.precipitation)
         assertTrue(c.hourlyHours >= 72)
     }
+
+    @Test fun urgentEventsWithoutAUsualEndingAreWarnings() {
+        assertEquals(AlertLevel.WARNING, AlertLevel.of("Evacuation Immediate"))
+        assertEquals(AlertLevel.WARNING, AlertLevel.of("Extreme Fire Danger", "Extreme", "Immediate"))
+        assertEquals(AlertLevel.OTHER, AlertLevel.of("Extreme Fire Danger", "Moderate", "Expected"))
+        assertEquals(AlertLevel.OTHER, AlertLevel.of("Short Term Forecast", "Minor", "Immediate"))
+        // named levels are not changed by severity
+        assertEquals(AlertLevel.WATCH, AlertLevel.of("Hurricane Watch", "Extreme", "Immediate"))
+        assertEquals(AlertLevel.STATEMENT, AlertLevel.of("Special Weather Statement", "Severe", "Immediate"))
+        val evac = Alert("e", "Evacuation Immediate", "", "", "Extreme", "", "Immediate", "", "", "", null, null, null, "", "")
+        val list = listOf(alert("Rip Current Statement"), alert("Heat Advisory"), evac)
+        assertEquals("Evacuation Immediate", AlertSort.sort(list).first().event)
+        assertEquals(listOf("e"), AlertSort.newWarnings(list, emptySet()).map { it.id })
+    }
+
+    @Test fun endedAlertsCanBeDropped() {
+        val now = Instant.parse("2025-06-01T20:00:00Z")
+        fun a(id: String, ends: String?) = Alert(id, "Tornado Warning", "", "", "", "", "", "", "", "", null, null, ends?.let(Instant::parse), "", "")
+        val list = listOf(a("over", "2025-06-01T14:30:00Z"), a("running", "2025-06-01T21:00:00Z"), a("open", null))
+        assertEquals(listOf("running", "open"), AlertSort.stillActive(list, now).map { it.id })
+    }
+
+    @Test fun freshness() {
+        val now = Instant.parse("2025-06-01T12:00:00Z")
+        assertTrue(Freshness.isStale(null, now, 2, 3))
+        assertTrue(!Freshness.isStale(now.minusSeconds(6 * 60), now, 2, 3))
+        assertTrue(Freshness.isStale(now.minusSeconds(6 * 60 + 1), now, 2, 3))
+        assertTrue(!Freshness.suspect(Loadable(listOf(1), updated = now.minusSeconds(60)), now, 2, 3))
+        assertTrue(Freshness.suspect(Loadable(listOf(1), updated = now.minusSeconds(3600)), now, 2, 3))
+        assertTrue(Freshness.suspect(Loadable(listOf(1), error = "x", updated = now), now, 2, 3))
+        assertTrue(Freshness.suspect(Loadable<List<Int>>(error = "x"), now, 2, 3))
+        assertTrue(!Freshness.suspect(Loadable<List<Int>>(), now, 2, 3))     // nothing loaded yet, no error: just loading
+    }
+
+    @Test fun retryDelayAfterFailures() {
+        val min = 60_000L
+        assertEquals(15 * min, Backoff.delayMillis(15, 0))
+        assertEquals(listOf(1L, 2, 4, 8, 15, 15), (1..6).map { Backoff.delayMillis(15, it) / min })
+        assertEquals(listOf(1L, 2, 2), (1..3).map { Backoff.delayMillis(2, it) / min })
+        assertEquals(60 * min, Backoff.delayMillis(60, 500))
+        assertEquals(min, Backoff.delayMillis(0, 0))
+    }
+
+    @Test fun networkErrorsInPlainWords() {
+        val host = "api.weather.gov"
+        assertEquals("No network connection (cannot reach $host)", NetErrors.describe(java.net.UnknownHostException(host), host))
+        assertEquals("No network connection (cannot reach $host)", NetErrors.describe(java.io.IOException("x", java.net.ConnectException("refused")), host))
+        assertEquals("$host did not answer (timed out)", NetErrors.describe(java.net.SocketTimeoutException("timeout"), host))
+        assertEquals("unexpected end of stream", NetErrors.describe(java.io.IOException("unexpected end of stream"), host))
+    }
+
+    @Test fun wearHintUsesTheConfiguredUnits() {
+        val now = Instant.parse("2025-06-01T12:00:00Z")
+        fun hour(i: Long, feelsC: Double, gustKmh: Double) = Hour(now.plusSeconds(i * 3600), feelsC, feelsC, 0, 0.0, 0, "", gustKmh, 0, gustKmh, null, true)
+        val metric = Units("celsius", "kmh", "mm")
+        val f = Forecast("test", ZoneId.of("UTC"), null, listOf(hour(0, 14.0, 20.0), hour(1, 28.0, 64.4)), emptyList(), units = metric)
+        val hint = Insights.wearHint(f, now)
+        assertTrue(hint.contains("warming to 28°C"), hint)
+        assertTrue(hint.contains("gusts 64 km/h"), hint)
+        assertTrue(!hint.contains("°F") && !hint.contains("mph"), hint)
+        val us = Forecast("test", ZoneId.of("UTC"), null, listOf(hour(0, 57.0, 10.0), hour(1, 82.0, 40.0)), emptyList())
+        assertTrue(Insights.wearHint(us, now).contains("warming to 82°F") && Insights.wearHint(us, now).contains("gusts 40 mph"))
+    }
+
+    @Test fun recentMapKeepsOnlyTheLastUsed() {
+        val m = RecentMap<String, Int>(3)
+        m["a"] = 1; m["b"] = 2; m["c"] = 3
+        m["a"]                      // used: "b" is now the oldest
+        m["d"] = 4
+        assertEquals(setOf("c", "a", "d"), m.keys.toSet())
+        repeat(100) { m["k$it"] = it }
+        assertEquals(3, m.size)
+    }
 }
