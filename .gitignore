@@ -14,6 +14,7 @@ out/
 # app data, logs, generated screenshots
 data/
 test-output/
+shots/
 *.log
 hs_err_pid*
 
